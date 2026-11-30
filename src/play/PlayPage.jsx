@@ -16,16 +16,16 @@ import easingPlaygroundPoster from "./assets/easingPlaygroundPoster.jpg";
 
 // EDIT: play items, newest first. Snapshots are 16:10; posters are their first frame.
 const PLAY_ITEMS = [
-  {
-    title: "Transition Playground",
-    description:
-      "Shape a cubic-bezier curve and watch it drive a toggle, a toast, a modal and a reorder you can play with, then copy it as CSS, Tailwind or Motion.",
-    // EDIT: swap for the live URL once the playground is deployed.
-    href: "https://arvindhcm.github.io/easing-playground/",
-    snapshot: easingPlaygroundSnapshot,
-    poster: easingPlaygroundPoster,
-    alt: "Cursor switching the Transition Playground from Snappy to Overshoot, dragging a curve handle into a custom shape, throwing a toast and opening a modal with it, picking Anticipate, then copying the curve as Motion code",
-  },
+  // {
+  //   title: "Transition Playground",
+  //   description:
+  //     "Shape a cubic-bezier curve and watch it drive a toggle, a toast, a modal and a reorder you can play with, then copy it as CSS, Tailwind or Motion.",
+  //   // EDIT: swap for the live URL once the playground is deployed.
+  //   href: "https://arvindhcm.github.io/easing-playground/",
+  //   snapshot: easingPlaygroundSnapshot,
+  //   poster: easingPlaygroundPoster,
+  //   alt: "Cursor switching the Transition Playground from Snappy to Overshoot, dragging a curve handle into a custom shape, throwing a toast and opening a modal with it, picking Anticipate, then copying the curve as Motion code",
+  // },
   {
     title: "AI Engine",
     description:
@@ -75,7 +75,10 @@ export default function PlayPage() {
   const isNarrow = viewportWidth <= 560;
   const isTouchLayout = viewportWidth < 1024;
   const gap = isNarrow ? 16 : 30;
-  const focusWidth = Math.min(768, Math.round(viewportWidth * (isNarrow ? 0.72 : 0.8)));
+  const focusWidth = Math.min(
+    768,
+    Math.round(viewportWidth * (isNarrow ? 0.72 : 0.8)),
+  );
   const sliverWidth = Math.round(focusWidth * SLIVER_RATIO);
   const cardHeight = Math.round(focusWidth * SNAPSHOT_ASPECT);
   const slideTransition = prefersReducedMotion ? NO_MOTION : SLIDE_SPRING;
@@ -119,7 +122,10 @@ export default function PlayPage() {
       // Non-passive so horizontal swipes don't trigger browser back/forward.
       event.preventDefault();
       window.clearTimeout(gestureEndTimer);
-      gestureEndTimer = window.setTimeout(startNewGesture, WHEEL_GESTURE_GAP_MS);
+      gestureEndTimer = window.setTimeout(
+        startNewGesture,
+        WHEEL_GESTURE_GAP_MS,
+      );
 
       const delta =
         event.deltaMode === WheelEvent.DOM_DELTA_LINE
@@ -129,11 +135,15 @@ export default function PlayPage() {
 
       if (hasSteppedThisGesture) {
         peakMagnitude = Math.max(peakMagnitude, magnitude);
-        if (magnitude < peakMagnitude * WHEEL_COAST_DECAY_SHARE) isCoasting = true;
+        if (magnitude < peakMagnitude * WHEEL_COAST_DECAY_SHARE)
+          isCoasting = true;
         const isReversed =
-          Math.sign(delta) !== stepDirection && magnitude >= WHEEL_MIN_REVERSE_DELTA;
+          Math.sign(delta) !== stepDirection &&
+          magnitude >= WHEEL_MIN_REVERSE_DELTA;
         const isRenewed =
-          isCoasting && magnitude > previousMagnitude * WHEEL_RENEW_FACTOR + WHEEL_RENEW_MARGIN;
+          isCoasting &&
+          magnitude >
+            previousMagnitude * WHEEL_RENEW_FACTOR + WHEEL_RENEW_MARGIN;
         if (
           (isReversed || isRenewed) &&
           performance.now() - steppedAt > WHEEL_MIN_STEP_INTERVAL_MS
@@ -183,8 +193,10 @@ export default function PlayPage() {
             window.setTimeout(() => {
               wasDraggedRef.current = false;
             }, 300);
-            if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY) stepActive(1);
-            else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY) stepActive(-1);
+            if (offset.x < -SWIPE_DISTANCE || velocity.x < -SWIPE_VELOCITY)
+              stepActive(1);
+            else if (offset.x > SWIPE_DISTANCE || velocity.x > SWIPE_VELOCITY)
+              stepActive(-1);
           },
           style: { touchAction: "pan-y" },
         }
@@ -228,7 +240,9 @@ export default function PlayPage() {
         >
           <motion.div
             {...swipeProps}
-            className={isTouchLayout ? "cursor-grab active:cursor-grabbing" : undefined}
+            className={
+              isTouchLayout ? "cursor-grab active:cursor-grabbing" : undefined
+            }
           >
             <motion.ul
               id="play-track"
@@ -265,11 +279,17 @@ export default function PlayPage() {
               initial={{ opacity: 0, y: 6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: -4 }}
-              transition={prefersReducedMotion ? NO_MOTION : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              transition={
+                prefersReducedMotion
+                  ? NO_MOTION
+                  : { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+              }
               style={{ maxWidth: focusWidth }}
             >
               <div className="flex items-baseline justify-between gap-6">
-                <h2 className="m-0 text-[15.5px] font-medium text-ink">{activeItem.title}</h2>
+                <h2 className="m-0 text-[15.5px] font-medium text-ink">
+                  {activeItem.title}
+                </h2>
                 <a
                   href={activeItem.href}
                   target="_blank"
