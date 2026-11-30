@@ -38,6 +38,22 @@
   --cs-divider: #D9D9D9;
   --cs-frame: #FFFFFF;
   --cs-announcement-link: #E88C21;
+
+  /* ---- Work card: SQL Editor (warm sand) ---- */
+  --work-sand-light: #F3EBE0;
+  --work-sand: #E4D4BE;
+  --work-sand-deep: #C7AD8B;
+  --work-sand-ink: #2B2117;
+  --work-sand-ink-muted: rgba(43, 33, 23, 0.7);
+  --work-sand-tag: rgba(43, 33, 23, 0.1);
+
+  /* ---- Sticky notes (case study insight boards) ---- */
+  --sticky-yellow: #FFFBEC;
+  --sticky-pink: #FFF5F9;
+  --sticky-blue: #F3F8FF;
+  --sticky-green: #F2FAF4;
+  --sticky-orange: #FFF7F0;
+  --sticky-violet: #F8F4FF;
 }
 
 /* Registers the palette above as Tailwind theme tokens (bg-ink, text-accent,

@@ -8,8 +8,10 @@ import CompanyPill from "./components/CompanyPill.jsx";
 import resumePdf from "./assets/Arvindh_CM_Senior_Product_Designer_Resume.pdf";
 import { Highlighter } from "@/components/ui/highlighter";
 import { BentoGrid, BentoCard } from "@/components/ui/bento-grid";
+import { NoiseTexture } from "@/components/ui/noise-texture";
 import CaseStudyRunbooks from "./work/runbooks/CaseStudyRunbooks.jsx";
 import CaseStudyMonica from "./work/monica/CaseStudyMonica.jsx";
+import CaseStudySqlEditor from "./work/sql-editor/CaseStudySqlEditor.jsx";
 import AboutPage from "./about/AboutPage.jsx";
 import { EXPERIENCE } from "./about/experience.js";
 import PlayPage from "./play/PlayPage.jsx";
@@ -17,6 +19,7 @@ import { SECTION_HEADING_CLASS } from "./lib/typography.js";
 import "./App.css";
 import runbookDemo from "./work/runbooks/assets/runbookDemo.mp4";
 import similarTicket from "./work/monica/assets/similarticket.mp4";
+import sqlEditorPreview from "./work/sql-editor/assets/finalEditor.webp";
 
 const [CURRENT_COMPANY, PREVIOUS_COMPANY] = EXPERIENCE;
 
@@ -43,6 +46,7 @@ export default function App() {
             element={<CaseStudyRunbooks />}
           />
           <Route path="/work/monica-ai" element={<CaseStudyMonica />} />
+          <Route path="/work/sql-editor" element={<CaseStudySqlEditor />} />
         </Routes>
       </div>
     </>
@@ -220,6 +224,44 @@ function Home() {
               alt="Monica AI product walkthrough inside the SuperOps console"
               loading="lazy"
             /> */}
+            </BentoCard>
+
+            {/* WORK — third piece. EDIT as above. */}
+            <BentoCard
+              id="work3"
+              ref={registerCard}
+              className="card card--work work-featured span-4c span-2r card--clickable bg-[radial-gradient(55%_60%_at_20%_15%,var(--work-sand-light),transparent_65%),radial-gradient(60%_65%_at_85%_90%,var(--work-sand-deep),transparent_70%),linear-gradient(150deg,var(--work-sand-light)_0%,var(--work-sand)_55%,var(--work-sand-deep)_100%)]"
+              role="button"
+              tabIndex={0}
+              data-cursor-label="Show details"
+              onClick={() => navigate("/work/sql-editor")}
+              onKeyDown={(e) =>
+                (e.key === "Enter" || e.key === " ") &&
+                navigate("/work/sql-editor")
+              }
+            >
+              <NoiseTexture className="mix-blend-overlay" />
+              <div className="work-left relative">
+                <span className="work-tag bg-[var(--work-sand-tag)]! text-[var(--work-sand-ink)]!">
+                  2020
+                </span>
+                <div className="work-spacer"></div>
+                <div className="work-copy">
+                  <h3 className="text-[var(--work-sand-ink)]!">SQL Editor</h3>
+                  <p className="text-[var(--work-sand-ink-muted)]!">
+                    Turning a fragile SQL console into an editor analysts could
+                    trust. Click to read the case study.
+                  </p>
+                </div>
+              </div>
+              <div className="relative flex w-3/5 items-center justify-center">
+                <img
+                  className="max-h-full max-w-full rounded-sm shadow-md"
+                  src={sqlEditorPreview}
+                  alt="The redesigned SQL editor with a schema tree, query tabs and a results grid"
+                  loading="lazy"
+                />
+              </div>
             </BentoCard>
           </BentoGrid>
         </section>
