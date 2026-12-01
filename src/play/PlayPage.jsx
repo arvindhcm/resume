@@ -33,7 +33,7 @@ const PLAY_ITEMS = [
     href: "https://cm-ai-engine.vercel.app/",
     snapshot: cmEngineSnapshot,
     poster: cmEnginePoster,
-    alt: "Cursor picking the Concise persona in CM Engine, asking it to explain vector embeddings, watching the answer stream in, then toggling light and dark mode",
+    alt: "Cursor dragging the moon to rotate it in CM Engine, then using Search the web with the Technical persona to ask for the latest on the list of WCAG standards, watching a detailed sourced answer on WCAG 2.2, 2.1, 2.0 and 3.0 stream in, and scrolling back up to the question",
   },
   {
     title: "Mobile friendly Chat",
