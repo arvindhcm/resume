@@ -223,14 +223,14 @@ export default function CaseStudyRunbooks() {
           loop
           muted
           playsInline
-          className="block h-full w-full object-cover"
+          className="block h-full w-full object-contain"
         />
       ) : (
         <img
           src={media.src}
           alt={media.alt}
           loading="lazy"
-          className="block h-full w-full object-cover object-left-top"
+          className="block h-full w-full object-contain"
         />
       )}
     </button>
@@ -499,7 +499,7 @@ export default function CaseStudyRunbooks() {
                           src={stage.src}
                           alt={stage.alt}
                           loading="lazy"
-                          className="block h-full w-full object-cover object-left-top"
+                          className="block h-full w-full object-contain"
                         />
                       </button>
                       <span className="self-start rounded-[20px] bg-cs-frame px-[14px] py-[6px] text-[14px] leading-none font-bold text-cs-fg">
