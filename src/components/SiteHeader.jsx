@@ -19,6 +19,8 @@ const NAV_LINK_CLASS =
 
 export default function SiteHeader() {
   const { pathname } = useLocation();
+  // The deployed site serves each page as a folder (/play/), so ignore a trailing slash.
+  const currentPath = pathname.replace(/(.)\/+$/, "$1");
   const [isProfilePreviewOpen, setIsProfilePreviewOpen] = useState(false);
 
   return (
@@ -49,7 +51,7 @@ export default function SiteHeader() {
         className="flex items-center gap-0.5 rounded-full border border-border-strong bg-surface/70 p-1 backdrop-blur-md"
       >
         {NAV_LINKS.map((link) => {
-          const isActive = link.activePath === pathname;
+          const isActive = link.activePath === currentPath;
           const className = `${NAV_LINK_CLASS} ${isActive ? "bg-ink text-surface!" : "text-muted!"}`;
 
           return link.to ? (
