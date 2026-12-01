@@ -29,9 +29,9 @@ export default function PlayCard({
         className="group pointer-events-auto absolute inset-0 block cursor-pointer outline-none"
       >
         {/* Media keeps the expanded size at all times so a collapsed card
-            reveals a centered slice instead of a squashed thumbnail. GIFs
-            can't be paused, so only the focused card mounts the animated
-            file; the rest show its first frame. */}
+            reveals a centered slice instead of a squashed thumbnail. Only
+            the focused card mounts the animated file, so off-screen cards
+            don't download or play it; the rest show its first frame. */}
         <div
           style={{ width: focusWidth, height }}
           className={`absolute top-0 left-1/2 -translate-x-1/2 transition-[scale,opacity] duration-700 ease-cs-out ${
@@ -44,7 +44,20 @@ export default function PlayCard({
             draggable="false"
             className="absolute inset-0 size-full object-cover"
           />
-          {isActive && (
+          {isActive && item.video && (
+            <video
+              src={item.video}
+              poster={item.poster}
+              autoPlay
+              muted
+              loop
+              playsInline
+              disablePictureInPicture
+              aria-label={item.alt}
+              className="pointer-events-none absolute inset-0 size-full object-cover"
+            />
+          )}
+          {isActive && !item.video && (
             <img
               src={item.snapshot}
               alt={item.alt}

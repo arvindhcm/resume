@@ -9,12 +9,13 @@ import { useElementWidth } from "../lib/useElementWidth.js";
 import resumePdf from "../assets/Arvindh_CM_Senior_Product_Designer_Resume.pdf";
 import chatAppSnapshot from "./assets/chatApp.gif";
 import chatAppPoster from "./assets/chatAppPoster.jpg";
-import cmEngineSnapshot from "./assets/cmEngine.gif";
+import cmEngineVideo from "./assets/cmEngine.mp4";
 import cmEnginePoster from "./assets/cmEnginePoster.jpg";
 import easingPlaygroundSnapshot from "./assets/easingPlayground.gif";
 import easingPlaygroundPoster from "./assets/easingPlaygroundPoster.jpg";
 
-// EDIT: play items, newest first. Snapshots are 16:10; posters are their first frame.
+// EDIT: play items, newest first. Each item has a 16:10 `video` (MP4) or
+// `snapshot` (GIF); posters are their first frame.
 const PLAY_ITEMS = [
   // {
   //   title: "Transition Playground",
@@ -31,7 +32,7 @@ const PLAY_ITEMS = [
     description:
       "A streaming AI chat with live web search and three personas, built on the Vercel AI SDK.",
     href: "https://cm-ai-engine.vercel.app/",
-    snapshot: cmEngineSnapshot,
+    video: cmEngineVideo,
     poster: cmEnginePoster,
     alt: "Cursor dragging the moon to rotate it in CM Engine, then using Search the web with the Technical persona to ask for the latest on the list of WCAG standards, watching a detailed sourced answer on WCAG 2.2, 2.1, 2.0 and 3.0 stream in, and scrolling back up to the question",
   },
