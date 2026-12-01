@@ -21,8 +21,7 @@ import GooeyFabDemo from "./gooey/GooeyFabDemo.jsx";
 const PLAY_ITEMS = [
   {
     title: "Gooey Action Button",
-    description:
-      "Tap the + and a frosted-glass blob stretches into three liquid bubbles, then merges back. Slow it to ¼× to watch the goo split. A dependency-free Web Component.",
+    description: "Tap the + to try this bottom nav concept",
     // EDIT: add an `href` once the standalone demo is deployed to show "Visit".
     demo: GooeyFabDemo,
   },

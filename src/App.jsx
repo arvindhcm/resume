@@ -123,7 +123,7 @@ function Home() {
             <p className="m-0">
               <Highlighter action="highlight" color="var(--accent-soft-border)">
                 {" "}
-                <span className="text-ink">7+ years</span>
+                <span className="text-ink">8+ years</span>
               </Highlighter>{" "}
               across design &amp; dev, based in 📍 Chennai, India.
             </p>
