@@ -13,10 +13,19 @@ import cmEngineVideo from "./assets/cmEngine.mp4";
 import cmEnginePoster from "./assets/cmEnginePoster.jpg";
 import easingPlaygroundSnapshot from "./assets/easingPlayground.gif";
 import easingPlaygroundPoster from "./assets/easingPlaygroundPoster.jpg";
+import GooeyFabDemo from "./gooey/GooeyFabDemo.jsx";
 
 // EDIT: play items, newest first. Each item has a 16:10 `video` (MP4) or
-// `snapshot` (GIF); posters are their first frame.
+// `snapshot` (GIF); posters are their first frame. An item with `demo`
+// renders that component live in the card instead.
 const PLAY_ITEMS = [
+  {
+    title: "Gooey Action Button",
+    description:
+      "Tap the + and a frosted-glass blob stretches into three liquid bubbles, then merges back. Slow it to ¼× to watch the goo split. A dependency-free Web Component.",
+    // EDIT: add an `href` once the standalone demo is deployed to show "Visit".
+    demo: GooeyFabDemo,
+  },
   // {
   //   title: "Transition Playground",
   //   description:
@@ -291,15 +300,17 @@ export default function PlayPage() {
                 <h2 className="m-0 text-[15.5px] font-medium text-ink">
                   {activeItem.title}
                 </h2>
-                <a
-                  href={activeItem.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  data-cursor-label="Open live"
-                  className="shrink-0 text-sm text-muted no-underline transition-colors hover:text-ink"
-                >
-                  Visit &#8599;
-                </a>
+                {activeItem.href && (
+                  <a
+                    href={activeItem.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    data-cursor-label="Open live"
+                    className="shrink-0 text-sm text-muted no-underline transition-colors hover:text-ink"
+                  >
+                    Visit &#8599;
+                  </a>
+                )}
               </div>
               <p className="m-0 mt-1 max-w-[560px] text-[15px] leading-[1.6] text-muted">
                 {activeItem.description}

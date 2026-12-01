@@ -1,0 +1,844 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>gooey-fab — glass</title>
+<style>
+  :root {
+    --page: #eceef3;
+    --page-glow: #ffffff;
+    --ink: #1c1c1e;
+    --ink-soft: #6e6e73;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) { --page: #111216; --page-glow: #262932; --ink: #f2f2f7; --ink-soft: #a1a1aa; color-scheme: dark; }
+  }
+  :root[data-theme="dark"] { --page: #111216; --page-glow: #262932; --ink: #f2f2f7; --ink-soft: #a1a1aa; color-scheme: dark; }
+  *, *::before, *::after { box-sizing: inherit; }
+  html, body { min-height: 100%; margin: 0; }
+  body {
+    background: radial-gradient(ellipse at 30% 45%, var(--page-glow), var(--page) 70%) fixed;
+    font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", system-ui, "Segoe UI", sans-serif;
+    color: var(--ink);
+  }
+  .layout {
+    min-height: 100vh;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+    gap: 48px; padding: 24px;
+  }
+
+  /* ---------- Phone frame ---------- */
+  .phone {
+    height: min(902px, calc(100vh - 48px));
+    flex: none;
+    aspect-ratio: 430 / 902;
+    position: relative;
+    container-type: size;
+  }
+  .frame {
+    position: absolute; inset: 0;
+    border-radius: 15.5cqw;
+    background: linear-gradient(135deg, #f1f1f3, #b9bac0 28%, #e9eaee 52%, #9d9ea5 78%, #e4e5e9);
+    box-shadow:
+      0 0 0 0.35cqw #8e8f96,
+      0 4cqw 10cqw rgba(30, 35, 60, .22),
+      0 1cqw 3cqw rgba(30, 35, 60, .18);
+  }
+  .bezel { position: absolute; inset: 0.9cqw; border-radius: 14.7cqw; background: #050505; }
+  .screen {
+    position: absolute; inset: 3.25cqw;
+    border-radius: 12.6cqw;
+    overflow: hidden;
+    --app-bg: #f2f2f7;               /* systemGroupedBackground */
+    --app-ink: #000000;              /* label */
+    --app-ink-2: rgba(60, 60, 67, .6); /* secondaryLabel */
+    --cell: #ffffff;                 /* secondarySystemGroupedBackground */
+    --sep: rgba(60, 60, 67, .29);
+    --seg-bg: rgba(118, 118, 128, .12);
+    --seg-on: #ffffff;
+    --home: #000000;
+    --toast-bg: rgba(255, 255, 255, .72);
+    background: var(--app-bg) url("data:image/jpeg;base64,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3W600013nF+xPpEREVVVfz61rW63W63VX5jGYzGeIAqqqr+bWtbjcbjcbiIzGZ8MMM/IAKqqq+m43Gmmm8fhhhhmMxERE+RPOqqqqr5xuI03p7DMZjM8oiJ3VXgVVVV8IiInIRmM8aqJ3VVV8gBVZv8ABqqqr4gGGGazWaz+BVVVVVVeQzWazWaxn6rzrW6qqqqqqqqzWMYxn7ta1rfPGMYxjP1f/9oADAMBAAIAAwAAABDbLY7Dzzz7zDDDDCwww5zDDzzzwIILTy45zx7777PLKIAH3/8A/PBBDDDBCV//AP8A+kEEEEEEMMMPPf8A/wD8ccQww8cwwwwwz/7ywwwwww1//wA9/wD/ADwwwwwx/a/f/fQwRTTTf/8A/wB95p9JBBBBV9pBB1pAAU999FN9xw9swkMMM8898MMc8pBBQw1MYwAM9tN999999999999oAABBBV9z8998w2uOOOOOOOO++yz2uOAU8A98wezzjTzDDDDDDzzz/vf/APy8/jjvwwwwwwwwwwwwwww1/wC//wDrDDzzDDDDDDHPPDDDDDDDf/7/AP6ww/8A/wD/ALzz/vvuoggwgw/+g3/v6ww//wDrLKILLLIIIIb776b777rKIILoIIIIIIIIIIIJb775b7764IIIIIIIIIIIIIIIIJb776r7776oIIIIIIIIIIIIIII7777p77774III4IIIIIIIL/8A/wD/AP331f8A/wDfKwglvggggggggMccccYw8/8A/wDf/tDC/wDggggAQQwwwwwgggj/AP6p/wD/APw8cygQQwwwgggwwQRTXffbXfPugww4QwwgggQQQQQfffffeVfffcQAgyggwQQQQQQRfecccYEvvfYQQTfTfbTffbfecdessrjjvsssgglvsuccXrhDHPPjvvusssghjjvutjvv/wC477rLCAIIIIII477rY4777LLLKIIIIAAAAAQzzzzAzzz77IY4776577zzzzzzzzDBzzzzzAAz7rL44wwzzzzDywzzzzDDAAwzLAxzDDDDTzzwZqY57Lb74o44pb4ILb7PPPEU1VUAAEFSwEFEEFDwHX00HgAILLI7K464pKIY4888/t7rII78MMMMf+8888888889/wDzjf8A4ww/ff8AvcM+OMNPOMM888EFH20FDDD3vdIZ5Kvv9/8A3/LDf/8A/aRffecCNkt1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") center / cover no-repeat;
+    color: var(--app-ink);
+    transition: background-color .35s, color .35s;
+  }
+  .btn { position: absolute; background: linear-gradient(90deg, #a7a8ae, #eceef1, #a7a8ae); border-radius: 0.6cqw; }
+  .btn.action { left: -0.9cqw; width: 1.1cqw; top: 19%; height: 3.4%; }
+  .btn.vol-up { left: -0.9cqw; width: 1.1cqw; top: 26%; height: 7%; }
+  .btn.vol-dn { left: -0.9cqw; width: 1.1cqw; top: 35%; height: 7%; }
+  .btn.power { right: -0.9cqw; width: 1.1cqw; top: 28%; height: 11%; }
+  .btn.cam { right: -0.6cqw; width: 0.8cqw; top: 58%; height: 8%; background: linear-gradient(90deg, #9a9ba1, #d7d8dc); }
+
+  /* ---------- Screen content ---------- */
+  .island {
+    position: absolute; top: 2.6cqw; left: 50%; transform: translateX(-50%);
+    width: 29cqw; height: 8.6cqw; border-radius: 99px; background: #000; z-index: 5;
+  }
+  .status {
+    position: absolute; top: 0; left: 0; right: 0; height: 13.5cqw; z-index: 4;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 1.2cqw 9cqw 0 10cqw;
+    font-weight: 600; font-size: 4.2cqw; letter-spacing: -.01em;
+  }
+  .status .icons { display: flex; gap: 1.6cqw; align-items: center; }
+  .status svg { height: 3.2cqw; width: auto; display: block; }
+
+  .head { position: absolute; top: 15.5cqw; left: 6cqw; right: 6cqw; display: flex; align-items: flex-end; justify-content: flex-end; }
+  .head small { display: block; font-size: 3.4cqw; font-weight: 600; color: var(--app-ink-2); text-transform: uppercase; letter-spacing: .04em; }
+  .head h2 { margin: .5cqw 0 0; font-size: 8.6cqw; font-weight: 800; letter-spacing: -.02em; }
+
+  /* ---------- Speed toggle (top-right of the screen) ---------- */
+  .speed { display: flex; align-items: center; gap: 2cqw; align-self: flex-start; margin-top: 0.4cqw; }
+  .speed span { font-size: 3.2cqw; font-weight: 600; color: var(--app-ink-2); }
+  .seg {
+    display: inline-flex; padding: 0.55cqw; border-radius: 2.5cqw; background: var(--seg-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  }
+  .seg button {
+    font: inherit; font-size: 3.4cqw; font-weight: 500; border: 0; background: transparent; color: var(--app-ink);
+    padding: 1.3cqw 3.2cqw; min-width: 11cqw; border-radius: 2cqw; cursor: pointer;
+    transition: background-color .2s, box-shadow .2s;
+  }
+  .seg button[aria-pressed="true"] {
+    background: var(--seg-on); font-weight: 600;
+    box-shadow: 0 0.8cqw 2cqw rgba(0, 0, 0, .12), 0 0 0 0.15cqw rgba(0, 0, 0, .04);
+  }
+  .seg button:focus-visible { outline: 2px solid #0a84ff; outline-offset: 2px; }
+
+  .toast {
+    position: absolute; top: 48%; left: 50%; z-index: 7; margin: 0;
+    transform: translate(-50%, 2cqw);
+    padding: 3cqw 5.5cqw; border-radius: 99px;
+    background: var(--toast-bg); color: var(--app-ink);
+    border: 1px solid rgba(255, 255, 255, .14);
+    box-shadow: 0 2cqw 6cqw rgba(0, 0, 0, .18);
+    backdrop-filter: blur(16px) saturate(1.8); -webkit-backdrop-filter: blur(16px) saturate(1.8);
+    font-weight: 650; font-size: 4cqw; white-space: nowrap;
+    opacity: 0; transition: opacity .25s, transform .25s; pointer-events: none;
+  }
+  .toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+  gooey-fab {
+    position: absolute;
+    left: 50%; transform: translateX(-50%);
+    bottom: 7.5cqw;
+    width: 96%;
+    max-width: none;
+    z-index: 3;
+  }
+  .home {
+    position: absolute; bottom: 2.2cqw; left: 50%; transform: translateX(-50%);
+    width: 34cqw; height: 1.3cqw; border-radius: 99px; background: var(--home); transition: background-color .35s;
+  }
+
+  /* ---------- Integration panel ---------- */
+  .panel {
+    width: min(560px, 100%);
+    height: min(902px, calc(100vh - 48px));
+    min-height: 520px;
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .panel h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  .panel p { margin: 0; font-size: 14px; line-height: 1.55; color: var(--ink-soft); }
+  .panel p code { font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 12.5px; }
+  .codebox {
+    flex: 1; min-height: 0;
+    display: flex; flex-direction: column;
+    background: #1c1c1e; border-radius: 16px; overflow: hidden;
+    border: 1px solid rgba(255,255,255,.08);
+    box-shadow: 0 10px 30px rgba(30, 35, 60, .18);
+  }
+  .codebar {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 8px 8px 8px 10px; border-bottom: 1px solid rgba(255,255,255,.08);
+  }
+  .tabs { display: flex; gap: 2px; overflow-x: auto; }
+  .tabs button {
+    font: 600 13px/1 system-ui, sans-serif; color: #a1a1aa; background: transparent; border: 0;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; white-space: nowrap;
+  }
+  .tabs button[aria-selected="true"] { background: rgba(255,255,255,.1); color: #fff; }
+  .copy {
+    font: 600 13px/1 system-ui, sans-serif; display: inline-flex; align-items: center; gap: 6px;
+    background: #007aff; color: #fff; border: 0;
+    padding: 8px 12px; border-radius: 8px; cursor: pointer; flex: none;
+  }
+  .copy svg { width: 14px; height: 14px; }
+  .tabs button:focus-visible, .copy:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  pre.code {
+    flex: 1; min-height: 0; margin: 0; overflow: auto;
+    padding: 16px 18px; color: #e5e5ea; tab-size: 2;
+    font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  }
+  .t-com { color: #7c7c85; font-style: italic; }
+  .t-str { color: #ffd59e; }
+  .t-tag { color: #ff8fc4; }
+  .t-attr { color: #9ed4ff; }
+  .t-kw { color: #c4a6ff; }
+  .t-num { color: #8ff0c9; }
+  @media (max-width: 1080px) {
+    .phone { height: min(820px, 85vh); }
+    .panel { height: auto; min-height: 0; }
+    .codebox { height: 70vh; flex: none; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+  <div class="phone" aria-label="Phone mockup showing the app">
+    <div class="btn action"></div><div class="btn vol-up"></div><div class="btn vol-dn"></div>
+    <div class="btn power"></div><div class="btn cam"></div>
+    <div class="frame"></div>
+    <div class="bezel"></div>
+    <div class="screen" id="screen">
+      <div class="island"></div>
+      <div class="status">
+        <span>9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 18 12" fill="currentColor"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>
+          <svg viewBox="0 0 16 12" fill="currentColor"><path d="M8 2.2c2.4 0 4.6.9 6.3 2.5l1.2-1.3C13.5 1.4 10.9.4 8 .4S2.5 1.4.5 3.4l1.2 1.3C3.4 3.1 5.6 2.2 8 2.2zm0 3.6c1.4 0 2.7.5 3.7 1.4l1.2-1.3C11.6 4.7 9.9 4 8 4S4.4 4.7 3.1 5.9l1.2 1.3c1-.9 2.3-1.4 3.7-1.4zM8 9.4c-.5 0-1 .2-1.4.5L8 11.6l1.4-1.7c-.4-.3-.9-.5-1.4-.5z"/></svg>
+          <svg viewBox="0 0 27 12"><rect x=".5" y=".5" width="22" height="11" rx="3" fill="none" stroke="currentColor" stroke-opacity=".35"/><rect x="2" y="2" width="17" height="8" rx="1.6" fill="currentColor"/><path d="M24.5 4v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" fill-opacity=".35"/></svg>
+        </span>
+      </div>
+
+      <div class="head">
+        <div class="speed">
+          <span id="speedLabel">Speed</span>
+          <div class="seg" data-group="speed" role="group" aria-labelledby="speedLabel">
+            <button type="button" data-value="1" aria-pressed="true">1×</button>
+            <button type="button" data-value="0.5" aria-pressed="false">½×</button>
+            <button type="button" data-value="0.25" aria-pressed="false">¼×</button>
+          </div>
+        </div>
+      </div>
+
+      <p class="toast" id="toast" aria-live="polite"></p>
+
+      <gooey-fab id="fab"></gooey-fab>
+      <div class="home"></div>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="int-title">
+    <h1 id="int-title">Add it to your site</h1>
+    <p>Copy a snippet into your page. <b>Quick start</b> loads <code>gooey-fab.js</code> as a separate file. <b>All-in-one</b> has everything inlined, so you can paste it into any HTML page as-is.</p>
+    <div class="codebox">
+      <div class="codebar">
+        <div class="tabs" role="tablist" aria-label="Snippet">
+          <button role="tab" aria-selected="true" data-snip="quick">Quick start</button>
+          <button role="tab" aria-selected="false" data-snip="inline">All-in-one</button>
+          <button role="tab" aria-selected="false" data-snip="custom">Customize</button>
+        </div>
+        <button class="copy" id="copyBtn" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+          <span>Copy</span>
+        </button>
+      </div>
+      <pre class="code" id="code" tabindex="0" aria-label="Code snippet"><code></code></pre>
+    </div>
+  </section>
+</div>
+
+  <!-- Component inlined so this file works on its own. On your site you can use <script src="gooey-fab.js"></script> instead. -->
+  <script id="gooey-fab-src">
+/*!
+ * <gooey-fab> — a glass tab bar with a gooey floating action button.
+ * No dependencies. Drop this file into your site and use <gooey-fab></gooey-fab>.
+ *
+ * Events (listen on the element):
+ *   gooey-action  detail: { id, label }   — an action bubble was tapped
+ *   gooey-tab     detail: { id }          — a side tab was tapped
+ *   gooey-toggle  detail: { open }        — the menu opened or closed
+ *
+ * Methods / properties:
+ *   el.open(), el.close(), el.toggle(), el.isOpen
+ *   el.actions = [{ id, label, icon }]    — exactly 3; icon = SVG markup drawn around 0,0 (~56px box)
+ *   el.tabs    = [{ id, label, icon }]    — exactly 2 (left, right)
+ *   el.activeTab = 'calendar'             — which side tab is highlighted
+ *
+ * Attributes:
+ *   speed="1"        — animation speed multiplier (0.25 = slow motion)
+ *   no-tabs          — hide the side tabs (just the button + bar)
+ *   no-bar           — hide the bar entirely (floating button only)
+ *   theme="dark"     — dark glass. "light" (default) or "auto" (follows the system setting)
+ *
+ * Styling (CSS custom properties, set on gooey-fab or any parent):
+ *   --gooey-glass, --gooey-glass-opacity     droplet body colour + opacity
+ *   --gooey-blur, --gooey-saturate           blur + colour boost of the page behind the glass
+ *   --gooey-rim, --gooey-rim-opacity         edge line
+ *   --gooey-highlight, --gooey-highlight-opacity   top shine
+ *   --gooey-edge-tint, --gooey-edge-tint-opacity   coloured tint along the bottom edge
+ *   --gooey-shadow, --gooey-shadow-opacity   drop shadow
+ *   --gooey-bar, --gooey-bar-opacity         bar colour + opacity
+ *   --gooey-ring, --gooey-ring-stroke        button when open
+ *   --gooey-icon                             icons on the glass
+ *   --gooey-tab-active, --gooey-tab-inactive
+ *   --gooey-focus                            keyboard focus ring colour
+ */
+(() => {
+  const DEFAULT_ACTIONS = [
+    { id: 'video', label: 'Video call',
+      icon: '<rect x="-24" y="-16" width="34" height="32" rx="8"/><path d="M10 -5 L24 -13 V13 L10 5"/>' },
+    { id: 'event', label: 'New event',
+      icon: '<path d="M8 24 H-14 A10 10 0 0 1 -24 14 V-12 A10 10 0 0 1 -14 -22 H14 A10 10 0 0 1 24 -12 V4"/><path d="M-10 -28 V-16 M10 -28 V-16 M18 12 V30 M9 21 H27"/>' },
+    { id: 'live', label: 'Go live',
+      icon: '<circle r="5" fill="currentColor" stroke="none"/><path d="M-13 -13 A18 18 0 0 0 -13 13 M13 -13 A18 18 0 0 1 13 13 M-23 -23 A32 32 0 0 0 -23 23 M23 -23 A32 32 0 0 1 23 23"/>' },
+  ];
+  const DEFAULT_TABS = [
+    { id: 'calendar', label: 'Calendar',
+      icon: '<rect x="-28" y="-28" width="56" height="58" rx="12"/><path d="M-14 -36 V-22 M14 -36 V-22 M-12 -12 H12"/>' },
+    { id: 'people', label: 'People',
+      icon: '<circle cx="-10" cy="-18" r="11"/><path d="M-30 24 C-30 4 -20 -2 -10 -2 C0 -2 10 4 10 24"/><circle cx="16" cy="-8" r="7"/><path d="M22 6 C28 8 32 14 32 24"/>' },
+  ];
+
+  // Geometry (SVG user units). The visible box is VB.
+  const VB = { x: 340, y: 340, w: 925, h: 520 };
+  const C = { x: 802, y: 670 };
+  const TARGETS = [{ x: -290, y: -185 }, { x: 0, y: -245 }, { x: 290, y: -185 }];
+  const DELAYS = [0, 0.1, 0.2];
+  const SPAN = 0.72;
+  const BUBBLE_R = 72;
+  const CORE_R = 68;
+  const BAR_D = (P, R) =>
+    `M${P(450, 645)} L${P(690, 645)} Q${P(712, 645)} ${P(715, 667)} A${R(88)} ${R(88)} 0 1 0 ${P(889, 667)} ` +
+    `Q${P(892, 645)} ${P(914, 645)} L${P(1153, 645)} A${R(95)} ${R(95)} 0 0 1 ${P(1153, 835)} ` +
+    `L${P(450, 835)} A${R(95)} ${R(95)} 0 0 1 ${P(450, 645)} Z`;
+
+  const clamp = (v) => Math.max(0, Math.min(1, v));
+  const easeOutBack = (t) => { const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2; };
+  const easeOut = (t) => 1 - (1 - t) ** 3;
+  const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+  const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  let uid = 0;
+
+  class GooeyFab extends HTMLElement {
+    static get observedAttributes() { return ['speed', 'no-tabs', 'no-bar']; }
+
+    constructor() {
+      super();
+      this._id = `gf${++uid}`;
+      this._actions = DEFAULT_ACTIONS;
+      this._tabs = DEFAULT_TABS;
+      this._activeTab = DEFAULT_TABS[0].id;
+      this._p = 0; this._target = 0; this._raf = null; this._last = null;
+      this.attachShadow({ mode: 'open' });
+      this._tick = this._tick.bind(this);
+      this._onKey = (e) => { if (e.key === 'Escape' && this._target === 1) { this.close(); this._main.focus(); } };
+      this._ro = new ResizeObserver(() => this._fitBarFrost());
+    }
+
+    get actions() { return this._actions; }
+    set actions(v) { if (Array.isArray(v) && v.length === 3) { this._actions = v; this._render(); } else console.warn('<gooey-fab>: actions must be an array of exactly 3 items'); }
+    get tabs() { return this._tabs; }
+    set tabs(v) { if (Array.isArray(v) && v.length === 2) { this._tabs = v; this._render(); } else console.warn('<gooey-fab>: tabs must be an array of exactly 2 items'); }
+    get activeTab() { return this._activeTab; }
+    set activeTab(id) { this._activeTab = id; this._paintTabs(); }
+    get isOpen() { return this._target === 1; }
+
+    connectedCallback() {
+      this._render(); document.addEventListener('keydown', this._onKey); this._ro.observe(this);
+      const idle = window.requestIdleCallback || ((fn) => setTimeout(fn, 500));
+      this._warmUpHandle = idle(() => this._warmUp(), { timeout: 2000 });
+    }
+    disconnectedCallback() {
+      document.removeEventListener('keydown', this._onKey); this._ro.disconnect(); cancelAnimationFrame(this._raf); this._raf = null;
+      (window.cancelIdleCallback || clearTimeout)(this._warmUpHandle);
+    }
+    attributeChangedCallback(name) { if (name !== 'speed' && this.shadowRoot.firstChild) this._render(); }
+
+    open() { this._set(true); }
+    close() { this._set(false); }
+    toggle() { this._set(!this.isOpen); }
+
+    _render() {
+      const id = this._id;
+      const showBar = !this.hasAttribute('no-bar');
+      const showTabs = showBar && !this.hasAttribute('no-tabs');
+      const tabX = [537, 1065];
+      const ident = (x, y) => `${x} ${y}`;
+
+      this.shadowRoot.innerHTML = `
+<style>
+  :host {
+    --gooey-glass: #ffffff; --gooey-glass-opacity: .5;
+    --gooey-blur: 14px; --gooey-saturate: 1.15;
+    --gooey-rim: #ffffff; --gooey-rim-opacity: .95;
+    --gooey-highlight: #ffffff; --gooey-highlight-opacity: .9;
+    --gooey-edge-tint: #8fb0ff; --gooey-edge-tint-opacity: .55;
+    --gooey-shadow: #1a2040; --gooey-shadow-opacity: .16;
+    --gooey-bar: #ffffff; --gooey-bar-opacity: .5;
+    --gooey-ring: #ffffff; --gooey-ring-stroke: rgba(20, 24, 40, .08);
+    --gooey-icon: #1c1c1e;
+    --gooey-tab-active: #007aff; --gooey-tab-inactive: #8e8e93;
+    --gooey-focus: #007aff;
+    display: block; width: 100%; max-width: 480px;
+    -webkit-tap-highlight-color: transparent;
+  }
+  :host([theme="dark"]) {
+    --gooey-glass: #ffffff; --gooey-glass-opacity: .1;
+    --gooey-rim: #ffffff; --gooey-rim-opacity: .22;
+    --gooey-highlight: #ffffff; --gooey-highlight-opacity: .32;
+    --gooey-edge-tint: #6e8cff; --gooey-edge-tint-opacity: .4;
+    --gooey-shadow: #000000; --gooey-shadow-opacity: .55;
+    --gooey-bar: #ffffff; --gooey-bar-opacity: .08;
+    --gooey-ring: #2c2c2e; --gooey-ring-stroke: rgba(255, 255, 255, .12);
+    --gooey-icon: #ffffff;
+    --gooey-tab-active: #0a84ff; --gooey-tab-inactive: #8e8e93;
+    --gooey-focus: #0a84ff;
+  }
+  @media (prefers-color-scheme: dark) {
+    :host([theme="auto"]) {
+      --gooey-glass: #ffffff; --gooey-glass-opacity: .1;
+      --gooey-rim: #ffffff; --gooey-rim-opacity: .22;
+      --gooey-highlight: #ffffff; --gooey-highlight-opacity: .32;
+      --gooey-edge-tint: #6e8cff; --gooey-edge-tint-opacity: .4;
+      --gooey-shadow: #000000; --gooey-shadow-opacity: .55;
+      --gooey-bar: #ffffff; --gooey-bar-opacity: .08;
+      --gooey-ring: #2c2c2e; --gooey-ring-stroke: rgba(255, 255, 255, .12);
+      --gooey-icon: #ffffff;
+      --gooey-tab-active: #0a84ff; --gooey-tab-inactive: #8e8e93;
+      --gooey-focus: #0a84ff;
+    }
+  }
+  .wrap { position: relative; width: 100%; aspect-ratio: ${VB.w} / ${VB.h}; }
+  .frost { position: absolute; inset: 0; pointer-events: none; }
+  .f {
+    position: absolute; border-radius: 50%;
+    backdrop-filter: blur(var(--gooey-blur)) saturate(var(--gooey-saturate));
+    -webkit-backdrop-filter: blur(var(--gooey-blur)) saturate(var(--gooey-saturate));
+  }
+  .f.bar { inset: 0; border-radius: 0; }
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  .fl-shadow { flood-color: var(--gooey-shadow); flood-opacity: var(--gooey-shadow-opacity); }
+  .fl-glass { flood-color: var(--gooey-glass); flood-opacity: var(--gooey-glass-opacity); }
+  .fl-tint { flood-color: var(--gooey-edge-tint); flood-opacity: var(--gooey-edge-tint-opacity); }
+  .fl-rim { flood-color: var(--gooey-rim); flood-opacity: var(--gooey-rim-opacity); }
+  .fl-hi { flood-color: var(--gooey-highlight); flood-opacity: var(--gooey-highlight-opacity); }
+  .hit { cursor: pointer; outline: none; }
+  .focus { opacity: 0; transition: opacity .15s; stroke: var(--gooey-focus); }
+  .hit:focus-visible .focus { opacity: 1; }
+  .ico { fill: none; stroke: var(--gooey-icon); color: var(--gooey-icon); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
+  .tab .glyph { fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; transition: stroke .2s; }
+  .act { pointer-events: none; }
+  :host([data-open]) .act { pointer-events: auto; }
+</style>
+<div class="wrap">
+  <div class="frost" aria-hidden="true">
+    ${showBar ? '<div class="f bar"></div>' : ''}
+    <div class="f" data-f="core"></div><div class="f" data-f="b0"></div><div class="f" data-f="b1"></div><div class="f" data-f="b2"></div>
+  </div>
+  <svg viewBox="${VB.x} ${VB.y} ${VB.w} ${VB.h}" part="svg">
+    <defs>
+      <!-- Gooey glass: blur + alpha threshold gives the merged shape, then it's painted as glass -->
+      <filter id="${id}-goo" filterUnits="userSpaceOnUse" x="200" y="200" width="1200" height="800" color-interpolation-filters="sRGB">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="18" result="b"/>
+        <feColorMatrix in="b" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 30 -12" result="shape"/>
+        <feGaussianBlur in="shape" stdDeviation="14" result="sb"/>
+        <feOffset in="sb" dy="10" result="so"/>
+        <feFlood class="fl-shadow" result="sc"/>
+        <feComposite in="sc" in2="so" operator="in" result="s1"/>
+        <feComposite in="s1" in2="shape" operator="out" result="shadow"/>
+        <feFlood class="fl-glass" result="gc"/>
+        <feComposite in="gc" in2="shape" operator="in" result="body"/>
+        <feOffset in="shape" dy="-10" result="up"/>
+        <feComposite in="shape" in2="up" operator="out" result="botA"/>
+        <feGaussianBlur in="botA" stdDeviation="5" result="botB"/>
+        <feComposite in="botB" in2="shape" operator="in" result="botC"/>
+        <feFlood class="fl-tint" result="tc"/>
+        <feComposite in="tc" in2="botC" operator="in" result="tint"/>
+        <feMorphology in="shape" operator="erode" radius="3" result="er"/>
+        <feComposite in="shape" in2="er" operator="out" result="rimA"/>
+        <feFlood class="fl-rim" result="rc"/>
+        <feComposite in="rc" in2="rimA" operator="in" result="rim"/>
+        <feOffset in="shape" dy="9" result="dn"/>
+        <feComposite in="shape" in2="dn" operator="out" result="topA"/>
+        <feGaussianBlur in="topA" stdDeviation="3" result="topB"/>
+        <feComposite in="topB" in2="shape" operator="in" result="topC"/>
+        <feFlood class="fl-hi" result="hc"/>
+        <feComposite in="hc" in2="topC" operator="in" result="top"/>
+        <feMerge><feMergeNode in="shadow"/><feMergeNode in="body"/><feMergeNode in="tint"/><feMergeNode in="rim"/><feMergeNode in="top"/></feMerge>
+      </filter>
+      <filter id="${id}-bar" filterUnits="userSpaceOnUse" x="300" y="560" width="1000" height="360" color-interpolation-filters="sRGB">
+        <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 100 0" result="solid"/>
+        <feGaussianBlur in="solid" stdDeviation="16" result="sb"/>
+        <feOffset in="sb" dy="10" result="so"/>
+        <feFlood class="fl-shadow" result="sc"/>
+        <feComposite in="sc" in2="so" operator="in" result="s1"/>
+        <feComposite in="s1" in2="solid" operator="out" result="shadow"/>
+        <feMerge><feMergeNode in="shadow"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+    </defs>
+
+    ${showBar ? `
+    <path part="bar" d="${BAR_D(ident, (r) => r)}" filter="url(#${id}-bar)"
+          style="fill: var(--gooey-bar); fill-opacity: var(--gooey-bar-opacity); stroke: var(--gooey-rim); stroke-opacity: var(--gooey-rim-opacity)" stroke-width="2.5"/>` : ''}
+
+    ${showTabs ? this._tabs.map((t, i) => `
+    <g class="hit tab" data-tab="${esc(t.id)}" tabindex="0" role="button" aria-label="${esc(t.label)}" transform="translate(${tabX[i]} 740)">
+      <circle class="focus" r="58" fill="none" stroke-width="4" stroke-dasharray="8 8"/>
+      <circle r="60" fill="transparent"/>
+      <g class="glyph">${t.icon}</g>
+    </g>`).join('') : ''}
+
+    <g filter="url(#${id}-goo)" fill="#000">
+      <circle data-k="core" cx="${C.x}" cy="${C.y}" r="${CORE_R}"/>
+      <circle data-k="b0" r="0"/><circle data-k="b1" r="0"/><circle data-k="b2" r="0"/>
+      <circle data-k="n0" r="0"/><circle data-k="n1" r="0"/><circle data-k="n2" r="0"/>
+      <circle data-k="drop" r="0"/>
+    </g>
+
+    <circle data-k="ring" cx="${C.x}" cy="${C.y}" r="50" style="fill: var(--gooey-ring); stroke: var(--gooey-ring-stroke)" stroke-width="2" opacity="0"/>
+
+    ${this._actions.map((a, i) => `<g class="ico" data-k="i${i}" opacity="0">${a.icon}</g>`).join('')}
+
+    <g class="ico" data-k="plus" transform="translate(${C.x} ${C.y})"><path d="M-24 0 H24 M0 -24 V24" stroke-width="6"/></g>
+
+    <g class="hit" data-k="main" tabindex="0" role="button" aria-label="Open actions" aria-expanded="false">
+      <circle class="focus" cx="${C.x}" cy="${C.y}" r="80" fill="none" stroke-width="4" stroke-dasharray="8 8"/>
+      <circle cx="${C.x}" cy="${C.y}" r="72" fill="transparent"/>
+    </g>
+
+    ${this._actions.map((a, i) => `
+    <g class="hit act" data-act="${i}" tabindex="-1" role="button" aria-label="${esc(a.label)}" transform="translate(${C.x + TARGETS[i].x} ${C.y + TARGETS[i].y})">
+      <circle class="focus" r="${BUBBLE_R + 12}" fill="none" stroke-width="4" stroke-dasharray="8 8"/>
+      <circle r="${BUBBLE_R + 2}" fill="transparent"/>
+    </g>`).join('')}
+  </svg>
+</div>`;
+
+      const q = (k) => this.shadowRoot.querySelector(`[data-k="${k}"]`);
+      const qf = (k) => this.shadowRoot.querySelector(`[data-f="${k}"]`);
+      this._el = {
+        core: q('core'), ring: q('ring'), plus: q('plus'), drop: q('drop'),
+        b: [q('b0'), q('b1'), q('b2')], n: [q('n0'), q('n1'), q('n2')], i: [q('i0'), q('i1'), q('i2')],
+        f: { core: qf('core'), b: [qf('b0'), qf('b1'), qf('b2')] },
+      };
+      this._wrap = this.shadowRoot.querySelector('.wrap');
+      this._barFrost = this.shadowRoot.querySelector('.f.bar');
+      this._main = q('main');
+      this._acts = [...this.shadowRoot.querySelectorAll('[data-act]')];
+
+      const activate = (el, fn) => {
+        el.addEventListener('click', fn);
+        el.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(); } });
+      };
+      activate(this._main, () => this.toggle());
+      this._acts.forEach((el) => activate(el, () => {
+        if (!this.isOpen) return;
+        const a = this._actions[+el.dataset.act];
+        this.dispatchEvent(new CustomEvent('gooey-action', { detail: { id: a.id, label: a.label }, bubbles: true, composed: true }));
+        this.close();
+        this._main.focus();
+      }));
+      this.shadowRoot.querySelectorAll('[data-tab]').forEach((el) => activate(el, () => {
+        this.activeTab = el.dataset.tab;
+        this.dispatchEvent(new CustomEvent('gooey-tab', { detail: { id: el.dataset.tab }, bubbles: true, composed: true }));
+      }));
+
+      this._paintTabs();
+      this._syncA11y();
+      this._fitBarFrost();
+      this._draw(this._p);
+    }
+
+    // The bar's blur layer is clipped to the bar shape (with its notch), in CSS pixels.
+    _fitBarFrost() {
+      if (!this._barFrost || !this._wrap) return;
+      const s = this._wrap.clientWidth / VB.w;
+      if (!s) return;
+      const P = (x, y) => `${((x - VB.x) * s).toFixed(2)} ${((y - VB.y) * s).toFixed(2)}`;
+      const R = (r) => (r * s).toFixed(2);
+      this._barFrost.style.clipPath = `path('${BAR_D(P, R)}')`;
+    }
+
+    _paintTabs() {
+      if (!this.shadowRoot) return;
+      this.shadowRoot.querySelectorAll('[data-tab]').forEach((el) => {
+        const on = el.dataset.tab === this._activeTab;
+        el.querySelector('.glyph').style.stroke = on ? 'var(--gooey-tab-active)' : 'var(--gooey-tab-inactive)';
+        el.setAttribute('aria-current', on ? 'page' : 'false');
+      });
+    }
+
+    _syncA11y() {
+      const open = this.isOpen;
+      this.toggleAttribute('data-open', open);
+      this._main.setAttribute('aria-expanded', String(open));
+      this._main.setAttribute('aria-label', open ? 'Close actions' : 'Open actions');
+      this._acts.forEach((a) => { a.setAttribute('tabindex', open ? '0' : '-1'); a.setAttribute('aria-hidden', String(!open)); });
+    }
+
+    _set(open) {
+      const t = open ? 1 : 0;
+      if (t === this._target) return;
+      this._target = t;
+      this._syncA11y();
+      this.dispatchEvent(new CustomEvent('gooey-toggle', { detail: { open }, bubbles: true, composed: true }));
+      if (!this._raf) this._raf = requestAnimationFrame(this._tick);
+    }
+
+    // The first frame that moves the goo makes the browser set up the filter and blur
+    // layers on the GPU, which can freeze for a few hundred ms once per browser session.
+    // Paying that while idle keeps it off the first tap. At p = 0.04 the first bubble is
+    // still tucked inside the button, so this frame looks the same as the resting state.
+    _warmUp() {
+      if (this._p !== 0 || this._target !== 0 || this._raf) return;
+      this._draw(0.04);
+      requestAnimationFrame(() => requestAnimationFrame(() => {
+        if (this._p === 0 && !this._raf) this._draw(0);
+      }));
+    }
+
+    _tick(now) {
+      if (this._last == null) this._last = now;
+      // Capped so a dropped frame slows the goo down instead of skipping part of it.
+      const dt = Math.min((now - this._last) / 1000, 1 / 30);
+      this._last = now;
+      const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const speed = Math.max(0.05, parseFloat(this.getAttribute('speed')) || 1);
+      const dur = (reduce ? 0.18 : this._target === 1 ? 1 : 0.85) / speed;
+      const step = dt / dur;
+      this._p = this._target > this._p ? Math.min(this._target, this._p + step) : Math.max(this._target, this._p - step);
+      this._draw(this._p);
+      if (this._p !== this._target) this._raf = requestAnimationFrame(this._tick);
+      else { this._raf = null; this._last = null; }
+    }
+
+    // Place a round blur disc under a droplet (percentages of the visible box)
+    _frost(el, cx, cy, r) {
+      if (!el) return;
+      const rr = Math.max(0, r * 0.94);
+      const st = el.style;
+      if (rr < 1) { st.display = 'none'; return; }
+      st.display = '';
+      st.left = `${((cx - rr - VB.x) / VB.w) * 100}%`;
+      st.top = `${((cy - rr - VB.y) / VB.h) * 100}%`;
+      st.width = `${((2 * rr) / VB.w) * 100}%`;
+      st.height = `${((2 * rr) / VB.h) * 100}%`;
+    }
+
+    _draw(p) {
+      const E = this._el; if (!E) return;
+      const set = (el, a) => { for (const k in a) el.setAttribute(k, a[k]); };
+
+      const drain = easeInOut(clamp((p - 0.1) / 0.6));
+      const coreR = CORE_R * (1 - drain);
+      set(E.core, { r: coreR.toFixed(2) });
+      this._frost(E.f.core, C.x, C.y, coreR);
+      set(E.ring, { opacity: clamp((p - 0.18) / 0.35).toFixed(3) });
+      set(E.plus, { transform: `translate(${C.x} ${C.y}) rotate(${(135 * easeInOut(p)).toFixed(2)})` });
+
+      for (let i = 0; i < 3; i++) {
+        const l = clamp((p - DELAYS[i]) / SPAN);
+        const m = easeOutBack(l ** 1.7);                       // slow stretch, then spring out
+        const bend = Math.sin(Math.PI * l) * (i === 1 ? 0 : -40); // side bubbles swing on a curve
+        const x = C.x + TARGETS[i].x * m;
+        const y = C.y + TARGETS[i].y * m + bend;
+        const r = l === 0 ? 0 : 36 + (BUBBLE_R - 36) * easeOut(l);
+        set(E.b[i], { cx: x.toFixed(2), cy: y.toFixed(2), r: r.toFixed(2) });
+        this._frost(E.f.b[i], x, y, r);
+
+        // "neck" mass between button and bubble so the goo stretches before it snaps
+        const d = Math.hypot(x - C.x, y - C.y);
+        const nr = l === 0 ? 0 : Math.max(0, 40 - d * 0.16) * (1 - drain * 0.3);
+        set(E.n[i], { cx: ((x + C.x) / 2).toFixed(2), cy: ((y + C.y) / 2).toFixed(2), r: nr.toFixed(2) });
+
+        const io = clamp((l - 0.6) / 0.3);
+        set(E.i[i], { opacity: io.toFixed(3), transform: `translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${((0.6 + 0.4 * io) * BUBBLE_R / 60).toFixed(3)})` });
+      }
+
+      const dl = clamp((p - 0.24) / 0.5);
+      const dm = easeOut(dl);
+      set(E.drop, {
+        cx: (C.x + 150 * dm).toFixed(2), cy: (C.y - 70 * dm).toFixed(2),
+        r: (dl > 0 && dl < 1 ? 20 * Math.sin(Math.PI * dl) : 0).toFixed(2),
+      });
+    }
+  }
+
+  if (!customElements.get('gooey-fab')) customElements.define('gooey-fab', GooeyFab);
+})();
+
+  </script>
+  <script>
+    const fab = document.getElementById('fab');
+    const toast = document.getElementById('toast');
+    let t;
+    const show = (text) => {
+      toast.textContent = text;
+      toast.classList.add('show');
+      clearTimeout(t);
+      t = setTimeout(() => toast.classList.remove('show'), 1400);
+    };
+    fab.addEventListener('gooey-action', (e) => show(e.detail.label));
+    fab.addEventListener('gooey-tab', (e) => show(e.detail.id === 'calendar' ? 'Calendar' : 'People'));
+
+    const pick = (group, fn) => {
+      const btns = document.querySelectorAll(`.seg[data-group="${group}"] button`);
+      btns.forEach((b) => b.addEventListener('click', () => {
+        btns.forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+        fn(b.dataset.value);
+      }));
+    };
+    pick('speed', (v) => fab.setAttribute('speed', v));
+  </script>
+  <script>
+  (() => {
+    const SRC = document.getElementById('gooey-fab-src').textContent.replace(/^\n+|\s+$/g, '');
+    const indent = (txt, pad) => txt.split('\n').map((l) => (l ? pad + l : l)).join('\n');
+
+    const PLACE = `<!-- Bottom bar -->
+<gooey-fab id="fab"></gooey-fab>
+
+<style>
+  gooey-fab {
+    position: fixed;
+    left: 50%;
+    bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+    transform: translateX(-50%);
+    width: min(92vw, 420px);
+    z-index: 100;
+  }
+  /* Keep page content clear of the bar */
+  body { padding-bottom: 140px; }
+</style>`;
+
+    const LISTEN = `<script>
+  const fab = document.getElementById('fab');
+
+  // An action bubble was tapped: 'video' | 'event' | 'live'
+  fab.addEventListener('gooey-action', (e) => {
+    console.log('Action:', e.detail.id);
+  });
+
+  // A side tab was tapped: 'calendar' | 'people'
+  fab.addEventListener('gooey-tab', (e) => {
+    console.log('Tab:', e.detail.id);
+  });
+</` + `script>`;
+
+    const SNIPPETS = {
+      quick: `<!-- 1. Load the component (upload gooey-fab.js next to your page) -->
+<script src="gooey-fab.js" defer></` + `script>
+
+` + PLACE + `
+
+<!-- 3. React to taps -->
+` + LISTEN,
+
+      inline: PLACE + `
+
+<!-- Component (no dependencies) -->
+<script>
+` + indent(SRC, '  ') + `
+</` + `script>
+
+` + LISTEN,
+
+      custom: `<script>
+  const fab = document.getElementById('fab');
+
+  // Your own 3 actions. Icons are SVG drawn around 0,0 in a ~56px box.
+  fab.actions = [
+    { id: 'photo', label: 'Photo',
+      icon: '<rect x="-24" y="-18" width="48" height="36" rx="8"/><circle r="9"/>' },
+    { id: 'note',  label: 'Note',
+      icon: '<path d="M-18 -24 H18 V24 H-18 Z M-10 -10 H10 M-10 2 H10 M-10 14 H2"/>' },
+    { id: 'share', label: 'Share',
+      icon: '<path d="M0 14 V-22 M-12 -10 L0 -22 L12 -10 M-20 6 V22 H20 V6"/>' },
+  ];
+
+  // Your own 2 side tabs (left, right)
+  fab.tabs = [
+    { id: 'home',    label: 'Home',    icon: '<path d="M-26 -2 L0 -26 L26 -2 V26 H-26 Z"/>' },
+    { id: 'profile', label: 'Profile', icon: '<circle cy="-10" r="12"/><path d="M-24 26 C-24 8 24 8 24 26"/>' },
+  ];
+  fab.activeTab = 'home';
+
+  // Open / close from your own code
+  // fab.open();  fab.close();  fab.toggle();
+</` + `script>
+
+<!-- Look: set any of these CSS variables -->
+<style>
+  gooey-fab {
+    --gooey-glass: #ffffff;          /* droplet body */
+    --gooey-glass-opacity: .5;
+    --gooey-blur: 14px;              /* blur of the page behind the glass */
+    --gooey-saturate: 1.15;          /* colour boost behind the glass */
+    --gooey-rim: #ffffff;            /* edge line */
+    --gooey-highlight: #ffffff;      /* top shine */
+    --gooey-edge-tint: #8fb0ff;      /* coloured light along the bottom edge */
+    --gooey-shadow: #1a2040;
+    --gooey-shadow-opacity: .16;
+    --gooey-bar: #ffffff;
+    --gooey-bar-opacity: .5;
+    --gooey-ring: #ffffff;           /* button when open */
+    --gooey-icon: #1c1c1e;
+    --gooey-tab-active: #007aff;
+    --gooey-tab-inactive: #8e8e93;
+  }
+</style>
+
+<!-- Attributes -->
+<gooey-fab speed="0.5"></gooey-fab>   <!-- slow motion -->
+<gooey-fab no-tabs></gooey-fab>       <!-- button + bar only -->
+<gooey-fab no-bar></gooey-fab>        <!-- floating button only -->
+<gooey-fab theme="dark"></gooey-fab>  <!-- dark glass -->
+<gooey-fab theme="auto"></gooey-fab>  <!-- follow the system light/dark setting -->`,
+    };
+
+    // Tiny syntax highlighter
+    const esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const RE = /(<!--[\s\S]*?-->|\/\*[\s\S]*?\*\/|(?<![:'"\w])\/\/[^\n]*)|('(?:\\.|[^'\\\n])*'|"(?:\\.|[^"\\\n])*"|`(?:\\.|[^`\\])*`)|(<\/?[a-zA-Z][\w-]*|\/?>)|([\w-]+)(?==)|\b(const|let|var|function|class|return|if|else|new|this|extends|static|get|set|for|of|in|typeof)\b|\b(\d+(?:\.\d+)?)\b/g;
+    const highlight = (src) => {
+      let out = '', last = 0, m;
+      RE.lastIndex = 0;
+      while ((m = RE.exec(src))) {
+        out += esc(src.slice(last, m.index));
+        const cls = m[1] ? 't-com' : m[2] ? 't-str' : m[3] ? 't-tag' : m[4] ? 't-attr' : m[5] ? 't-kw' : 't-num';
+        out += `<span class="${cls}">${esc(m[0])}</span>`;
+        last = RE.lastIndex;
+      }
+      return out + esc(src.slice(last));
+    };
+
+    const codeEl = document.querySelector('#code code');
+    const tabs = [...document.querySelectorAll('[data-snip]')];
+    let current = 'quick';
+    const showSnip = (key) => {
+      current = key;
+      codeEl.innerHTML = highlight(SNIPPETS[key]);
+      document.getElementById('code').scrollTop = 0;
+      tabs.forEach((t) => t.setAttribute('aria-selected', String(t.dataset.snip === key)));
+    };
+    tabs.forEach((t) => t.addEventListener('click', () => showSnip(t.dataset.snip)));
+    showSnip('quick');
+
+    const btn = document.getElementById('copyBtn');
+    const label = btn.querySelector('span');
+    let resetT;
+    const fallbackCopy = (text) => {
+      const ta = document.createElement('textarea');
+      ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      let ok = false; try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove(); return ok;
+    };
+    btn.addEventListener('click', async () => {
+      const text = SNIPPETS[current];
+      let ok = false;
+      try { await navigator.clipboard.writeText(text); ok = true; } catch (e) { ok = fallbackCopy(text); }
+      label.textContent = ok ? 'Copied!' : 'Press Ctrl+C';
+      if (!ok) { const r = document.createRange(); r.selectNodeContents(codeEl); const sel = getSelection(); sel.removeAllRanges(); sel.addRange(r); }
+      clearTimeout(resetT); resetT = setTimeout(() => (label.textContent = 'Copy'), 1600);
+    });
+  })();
+  </script>
+</body>
+</html>
