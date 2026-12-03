@@ -14,11 +14,18 @@ import cmEnginePoster from "./assets/cmEnginePoster.jpg";
 import easingPlaygroundSnapshot from "./assets/easingPlayground.gif";
 import easingPlaygroundPoster from "./assets/easingPlaygroundPoster.jpg";
 import GooeyFabDemo from "./gooey/GooeyFabDemo.jsx";
+import LiquidChartDemo from "./liquid/LiquidChartDemo.jsx";
 
 // EDIT: play items, newest first. Each item has a 16:10 `video` (MP4) or
 // `snapshot` (GIF); posters are their first frame. An item with `demo`
 // renders that component live in the card instead.
 const PLAY_ITEMS = [
+  {
+    title: "Liquid Bar Chart",
+    description:
+      "I reimagined the bar chart as liquid. Switch seasons and watch each bar slosh to its new level.",
+    demo: LiquidChartDemo,
+  },
   {
     title: "Gooey Action Button",
     description: "Tap the + to try this bottom nav concept",
