@@ -9,8 +9,18 @@ const SPEED_OPTIONS = [
 ];
 const TAB_LABELS = { calendar: "Calendar", people: "People" };
 const TOAST_DURATION_MS = 1400;
+// Mirror gooey-fab.js's open/close durations at 1× so holds start once the
+// goo has settled at any speed.
+const FAB_OPEN_DURATION_MS = 1000;
+const FAB_CLOSE_DURATION_MS = 850;
+const AUTOPLAY_START_DELAY_MS = 900;
+const AUTOPLAY_OPEN_HOLD_MS = 1600;
+const AUTOPLAY_CLOSED_HOLD_MS = 1400;
+const AUTOPLAY_IDLE_BEFORE_RESUME_MS = 4000;
+const AUTOPLAY_PAUSED_RECHECK_MS = 500;
 
 export default function GooeyFabDemo() {
+  const containerRef = useRef(null);
   const fabRef = useRef(null);
   const [speed, setSpeed] = useState("1");
   const [toast, setToast] = useState({ text: "", isVisible: false });
@@ -40,8 +50,75 @@ export default function GooeyFabDemo() {
     };
   }, []);
 
+  useEffect(() => {
+    const container = containerRef.current;
+    const fab = fabRef.current;
+    if (!container || !fab) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const speedFactor = parseFloat(speed) || 1;
+    let autoplayTimer = 0;
+    let isMouseOver = false;
+    let lastInteractionAt = -Infinity;
+
+    const isUserEngaged = () =>
+      isMouseOver ||
+      performance.now() - lastInteractionAt < AUTOPLAY_IDLE_BEFORE_RESUME_MS;
+
+    const playNextStep = () => {
+      if (document.hidden || isUserEngaged()) {
+        autoplayTimer = window.setTimeout(playNextStep, AUTOPLAY_PAUSED_RECHECK_MS);
+        return;
+      }
+      if (fab.isOpen) {
+        fab.close();
+        autoplayTimer = window.setTimeout(
+          playNextStep,
+          FAB_CLOSE_DURATION_MS / speedFactor + AUTOPLAY_CLOSED_HOLD_MS,
+        );
+      } else {
+        fab.open();
+        autoplayTimer = window.setTimeout(
+          playNextStep,
+          FAB_OPEN_DURATION_MS / speedFactor + AUTOPLAY_OPEN_HOLD_MS,
+        );
+      }
+    };
+
+    // Touch fires pointerenter/leave around every tap, so only a mouse
+    // hovering counts as ongoing engagement; taps and keys pause for a while.
+    const handlePointerEnter = (event) => {
+      if (event.pointerType === "mouse") isMouseOver = true;
+    };
+    const handlePointerLeave = () => {
+      isMouseOver = false;
+    };
+    const markInteraction = () => {
+      lastInteractionAt = performance.now();
+    };
+
+    container.addEventListener("pointerenter", handlePointerEnter);
+    container.addEventListener("pointerleave", handlePointerLeave);
+    container.addEventListener("pointerdown", markInteraction);
+    container.addEventListener("keydown", markInteraction);
+    container.addEventListener("focusin", markInteraction);
+    autoplayTimer = window.setTimeout(playNextStep, AUTOPLAY_START_DELAY_MS);
+
+    return () => {
+      window.clearTimeout(autoplayTimer);
+      container.removeEventListener("pointerenter", handlePointerEnter);
+      container.removeEventListener("pointerleave", handlePointerLeave);
+      container.removeEventListener("pointerdown", markInteraction);
+      container.removeEventListener("keydown", markInteraction);
+      container.removeEventListener("focusin", markInteraction);
+    };
+  }, [speed]);
+
   return (
-    <div className="pointer-events-auto absolute inset-0 overflow-hidden bg-surface-alt">
+    <div
+      ref={containerRef}
+      className="pointer-events-auto absolute inset-0 overflow-hidden bg-surface-alt"
+    >
       <img
         src={desertBackground}
         alt=""
