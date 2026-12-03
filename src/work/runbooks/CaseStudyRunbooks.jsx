@@ -7,17 +7,16 @@ import CaseStudySectionNav from "../../components/CaseStudySectionNav";
 import { useCaseStudyMotion } from "../../lib/useCaseStudyMotion";
 import {
   CS_BODY_CLASS,
-  CS_CAPTION_CLASS,
   CS_HEADING_CLASS,
   CS_HIGHLIGHT_CLASS,
   CS_MEDIA_PANEL_CLASS,
-  CS_MUTED_BODY_CLASS,
   CS_PILL_CLASS,
   CS_SECTION_CLASS,
   CS_SECTION_HEAD_CLASS,
   CS_SUMMARY_ROW_CLASS,
   CS_SUMMARY_VALUE_CLASS,
 } from "../../lib/caseStudyStyles";
+import LoopingVideo from "../../components/LoopingVideo";
 
 import runbookDemo from "./assets/runbookDemo.mp4";
 import consistentService from "./assets/consistentService.mp4";
@@ -50,7 +49,7 @@ const SECTIONS = [
 const projectMeta = [
   { label: "Role", value: "Product Designer, end‑to‑end" },
   { label: "Platform", value: "SuperOps PSA" },
-  { label: "Team", value: "2 designer · PM · 5 engineers" },
+  { label: "Team", value: "2 designers · PM · 5 engineers" },
 ];
 
 const glanceSteps = [
@@ -59,13 +58,13 @@ const glanceSteps = [
     headline:
       "SOPs lived in documents while the work happened in the ticketing tool.",
     detail:
-      "Steps got skipped, order got mixed up, and consistency depended on who was on shift.",
+      "Steps got skipped or run out of order, depending on who was on shift.",
   },
   {
     label: "Approach",
-    headline: "Started at the atomic unit, not the canvas.",
+    headline: "Started with the node, the atomic unit of every runbook.",
     detail:
-      "Mapped five action types a step could take, and every state each one needed, before drawing a single connection.",
+      "Mapped the five action types a step could take, and every state each one needed.",
   },
   {
     label: "Solution",
@@ -79,17 +78,14 @@ const glanceSteps = [
 const processStages = [
   {
     src: canvasSketch,
-    label: "Sketch",
     alt: "Hand-drawn paper sketch of the runbook canvas: chained step nodes with unlock arrows, a client selector, and a crossed-out flat checklist idea",
   },
   {
     src: canvasWireframe,
-    label: "Wireframe",
     alt: "Low-fidelity grey wireframe of the runbook canvas with numbered callouts for the client selector, unlock connector, locked step, and drag-to-reorder",
   },
   {
     src: canvasWide,
-    label: "Final",
     alt: "Final high-fidelity runbook canvas showing an Employee Onboarding workflow",
   },
 ];
@@ -98,12 +94,12 @@ const nodeDecisions = [
   {
     number: "01",
     title: "Fixed anatomy",
-    body: "Every node reads the same way at a glance, no matter what it holds — a checkbox task, a script, a captured value, or an automatic system action.",
+    body: "Every node reads the same way at a glance, whatever it holds: a checkbox task, a script, a captured value, or an automatic system action.",
   },
   {
     number: "02",
     title: "Five action types",
-    body: "Task, script, value capture, system action, and one more — each with its own default styling so a technician can tell what a step will do without opening it.",
+    body: "Task, script, value capture, system action, and one more, each with its own default styling so a technician can tell what a step will do without opening it.",
   },
   {
     number: "03",
@@ -115,34 +111,26 @@ const nodeDecisions = [
 const solutionMain = {
   src: canvasWide,
   alt: "Runbook canvas showing an Employee Onboarding workflow with chained task, script, and system-action nodes",
-  caption:
-    "An Employee Onboarding runbook — task, script, and auto-action nodes chained with unlock logic.",
 };
 
 const solutionSide = [
   {
     src: canvasOnboarding,
-    alt: "Close-up of the runbook canvas with checklist and script nodes",
-    caption: "Close-up: checklist and script nodes mid-run.",
+    alt: "Close-up of the runbook canvas with checklist and script nodes mid-run",
   },
   {
     src: listView,
     alt: "List view of runbooks for quick scanning and management",
-    caption: "List view — for scanning and managing runbooks at a glance.",
   },
   {
     src: consistentService,
     type: "video",
-    alt: "Consistent service experience demo, the same runbook running the same way across clients",
-    caption:
-      "Consistent service experiences — the same runbook, every time, across every client.",
+    alt: "Consistent service demo: the same runbook running the same way across clients",
   },
   {
     src: completeAdherence,
     type: "video",
-    alt: "Complete adherence demo, runbook steps unlocking one after another in sequence",
-    caption:
-      "Ensure complete adherence — steps unlock in sequence, so nothing gets skipped.",
+    alt: "Adherence demo: runbook steps unlocking one after another in sequence",
   },
 ];
 
@@ -171,6 +159,9 @@ const testimonials = [
 
 const reactions = ["🔥 79", "🎉 21", "👏 15", "🥹 7"];
 
+const PRESS_CLASS =
+  "transition-[transform,background-color,color,border-color] duration-150 ease-cs-out active:scale-[0.98]";
+
 // EDIT: swap copy, links, and credits for your own version of this story.
 export default function CaseStudyRunbooks() {
   const navigate = useNavigate();
@@ -193,48 +184,41 @@ export default function CaseStudyRunbooks() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navigate, lightboxImage]);
 
-  const { fadeUp, mediaFadeUp, headingMask, headingRise, dividerGrow } =
-    useCaseStudyMotion(scrollContainerRef);
+  // Only the overview enters; the rest of the page sits still while scrolling.
+  const { fadeUp, mediaFadeUp, headingMask, headingRise } = useCaseStudyMotion(
+    scrollContainerRef,
+    { skipRevealWhenReducedMotion: true },
+  );
 
   const openLightbox = (media) =>
     setLightboxImage({ src: media.src, alt: media.alt, type: media.type });
 
-  const renderHeading = (text, Tag = "h2") => (
-    <Tag className={CS_HEADING_CLASS}>
-      <motion.span className="block overflow-hidden" {...headingMask}>
-        <motion.span className="block" {...headingRise}>
-          {text}
-        </motion.span>
-      </motion.span>
-    </Tag>
-  );
+  const renderHeading = (text) => <h2 className={CS_HEADING_CLASS}>{text}</h2>;
 
-  const renderMediaButton = (media, extraClassName = "") => (
-    <button
-      type="button"
-      onClick={() => openLightbox(media)}
-      aria-label={`Open full preview of ${media.alt}`}
-      className={`${CS_MEDIA_PANEL_CLASS} transition-opacity duration-150 hover:opacity-90 ${extraClassName}`}
-    >
-      {media.type === "video" ? (
-        <video
-          src={media.src}
-          autoPlay
-          loop
-          muted
-          playsInline
-          className="block h-full w-full object-contain"
-        />
-      ) : (
+  const renderMedia = (media, frameClassName = "") =>
+    media.type === "video" ? (
+      <LoopingVideo
+        src={media.src}
+        label={media.alt}
+        onOpen={() => openLightbox(media)}
+        className={`rounded-[14px] bg-cs-panel max-lg:rounded-[6px] ${frameClassName}`}
+        videoClassName="h-full object-contain"
+      />
+    ) : (
+      <button
+        type="button"
+        onClick={() => openLightbox(media)}
+        aria-label={`Open full preview of ${media.alt}`}
+        className={`group ${CS_MEDIA_PANEL_CLASS} ${frameClassName}`}
+      >
         <img
           src={media.src}
           alt={media.alt}
           loading="lazy"
-          className="block h-full w-full object-contain"
+          className="block h-full w-full object-contain transition-transform duration-300 ease-cs-out group-hover:scale-[1.02]"
         />
-      )}
-    </button>
-  );
+      </button>
+    );
 
   const backArrow = (
     <svg
@@ -262,11 +246,11 @@ export default function CaseStudyRunbooks() {
         className="pointer-events-auto fixed inset-0 z-[1000] overflow-y-auto overflow-x-clip bg-cs-bg font-lato text-cs-fg antialiased"
       >
         <header className="liquid-glass relative z-10 border-b border-border">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[16px] px-[24px] py-[16px] lg:px-[84px]">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[16px] px-[24px] py-[12px] lg:px-[84px]">
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="inline-flex cursor-pointer items-center gap-[8px] rounded-full border border-border bg-surface py-[9px] pr-[16px] pl-[12px] text-[14px] font-medium text-ink transition-[transform,border-color] duration-150 ease-[ease] hover:-translate-x-[2px] hover:border-border-strong"
+              className={`inline-flex min-h-[44px] cursor-pointer items-center gap-[8px] rounded-full border border-border bg-surface pr-[16px] pl-[12px] text-[14px] font-medium text-ink hover:-translate-x-[2px] hover:border-border-strong ${PRESS_CLASS}`}
             >
               <span className="inline-flex size-4 shrink-0">{backArrow}</span>
               Back to Profile
@@ -275,7 +259,7 @@ export default function CaseStudyRunbooks() {
               href="https://superops.com/psa-software/unified-runbooks"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-[6px] text-[15px] font-medium text-cs-announcement-link! transition-colors duration-150 hover:text-ink!"
+              className="group inline-flex min-h-[44px] items-center gap-[6px] text-[15px] font-medium text-cs-announcement-link! transition-colors duration-150 hover:text-ink!"
             >
               See announcement
               <span className="transition-transform duration-150 ease-[ease] group-hover:translate-x-[2px]">
@@ -291,7 +275,7 @@ export default function CaseStudyRunbooks() {
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className="group flex cursor-pointer items-center gap-[8px] text-[14px] text-cs-fg-muted transition-colors duration-[240ms] ease-cs-out hover:text-cs-fg"
+                className="group flex cursor-pointer items-center gap-[8px] text-[14px] text-cs-fg/60 transition-colors duration-[240ms] ease-cs-out hover:text-cs-fg"
               >
                 <span className="inline-flex size-[18px] shrink-0 transition-transform duration-[160ms] ease-cs-out group-hover:-translate-x-0.5">
                   {backArrow}
@@ -324,16 +308,17 @@ export default function CaseStudyRunbooks() {
                     </motion.span>
                   </h1>
                   <motion.p
-                    className="text-[24px] leading-[1.2] text-cs-fg-muted max-lg:text-[16px]"
+                    className="text-[24px] leading-[1.2] text-cs-fg/60 max-lg:text-[16px]"
                     {...fadeUp}
                   >
-                    SOPs technicians actually follow, every single time
+                    SOPs that technicians follow, every time
                   </motion.p>
                 </div>
 
                 <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Turning tribal-knowledge SOPs into guided, automated workflows
-                  — from a blank canvas to a shipped feature the team called{" "}
+                  Turning tribal-knowledge SOPs into guided, automated
+                  workflows, from a blank canvas to a shipped module the team
+                  called{" "}
                   <span className={CS_HIGHLIGHT_CLASS}>
                     “a key feature of SuperOps.”
                   </span>
@@ -345,7 +330,7 @@ export default function CaseStudyRunbooks() {
                 >
                   {projectMeta.map((meta) => (
                     <div key={meta.label} className="flex flex-col gap-[4px]">
-                      <dt className="text-[14px] leading-[18px] text-cs-fg-muted">
+                      <dt className="text-[14px] leading-[18px] text-cs-fg/60">
                         {meta.label}
                       </dt>
                       <dd className="m-0 text-[16px] leading-[22px] text-cs-fg">
@@ -356,18 +341,12 @@ export default function CaseStudyRunbooks() {
                 </motion.dl>
               </div>
 
-              <motion.div
-                className="w-full max-w-[724px] overflow-hidden rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
-                {...mediaFadeUp}
-              >
-                <video
+              <motion.div className="w-full max-w-[724px]" {...mediaFadeUp}>
+                <LoopingVideo
                   src={runbookDemo}
-                  autoPlay
-                  loop
-                  muted
-                  playsInline
-                  aria-label="Unified Runbooks product demo"
-                  className="block h-auto w-full"
+                  label="Unified Runbooks product demo"
+                  className="rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
+                  videoClassName="h-auto"
                 />
               </motion.div>
             </section>
@@ -384,32 +363,24 @@ export default function CaseStudyRunbooks() {
                     className="flex flex-col gap-y-[64px] max-lg:gap-y-[44px]"
                   >
                     {index > 0 && (
-                      <motion.div
-                        aria-hidden="true"
-                        className="h-px w-full origin-left bg-cs-divider"
-                        {...dividerGrow}
-                      />
+                      <div aria-hidden="true" className="h-px w-full bg-cs-divider" />
                     )}
                     <div className={CS_SUMMARY_ROW_CLASS}>
                       {renderHeading(step.label)}
                       <div className={CS_SUMMARY_VALUE_CLASS}>
-                        <motion.p className={CS_BODY_CLASS} {...fadeUp}>
+                        <p className={CS_BODY_CLASS}>
                           <span className={CS_HIGHLIGHT_CLASS}>
                             {step.headline}
                           </span>{" "}
                           {step.detail}
-                        </motion.p>
+                        </p>
                       </div>
                     </div>
                   </div>
                 ))}
               </section>
 
-              <motion.div
-                aria-hidden="true"
-                className="h-px w-full origin-left bg-cs-divider"
-                {...dividerGrow}
-              />
+              <div aria-hidden="true" className="h-px w-full bg-cs-divider" />
 
               <section
                 id="impact"
@@ -419,23 +390,17 @@ export default function CaseStudyRunbooks() {
                 <div
                   className={`${CS_SUMMARY_VALUE_CLASS} flex flex-col gap-[34px]`}
                 >
-                  <motion.div className="flex flex-col" {...fadeUp}>
+                  <div className="flex flex-col">
                     <p className="text-[46px] leading-[1.1] text-cs-fg max-lg:text-[28px]">
                       “Absolutely phenomenal.”
                     </p>
-                    <p className={`mt-[8px] ${CS_MUTED_BODY_CLASS}`}>
+                    <p className="mt-[8px] text-[16px] leading-[26px] text-cs-fg/60 max-lg:text-[14px] max-lg:leading-[22px]">
                       Customers, within days of release
                     </p>
-                  </motion.div>
-                  <motion.ul
-                    className="m-0 flex list-none flex-wrap gap-[10px] p-0"
-                    {...fadeUp}
-                  >
+                  </div>
+                  <ul className="m-0 flex list-none flex-wrap gap-[10px] p-0">
                     <li className={CS_PILL_CLASS}>Shipped as a core PSA module</li>
-                    <li className={CS_PILL_CLASS}>
-                      Called “a key feature of SuperOps” internally
-                    </li>
-                  </motion.ul>
+                  </ul>
                 </div>
               </section>
             </div>
@@ -446,27 +411,27 @@ export default function CaseStudyRunbooks() {
                 {renderHeading(
                   "SOPs lived in documents. Work happened somewhere else.",
                 )}
-                <motion.div className="flex flex-col gap-[16px]" {...fadeUp}>
+                <div className="flex flex-col gap-[16px]">
                   <p className={CS_BODY_CLASS}>
-                    MSP technicians run the same procedures — onboarding an
-                    employee, offboarding a device, patching a server — dozens
+                    MSP technicians run the same procedures (onboarding an
+                    employee, offboarding a device, patching a server) dozens
                     of times a week, for dozens of different clients. Those
                     procedures lived as static checklists or tribal knowledge,
-                    disconnected from the ticketing tool technicians actually
-                    worked in. Steps got skipped, order got mixed up, and
-                    consistency depended on who was on shift.
+                    disconnected from the ticketing tool technicians worked
+                    in. Steps got skipped, order got mixed up, and consistency
+                    depended on who was on shift.
                   </p>
                   <p className={CS_BODY_CLASS}>
-                    The ask:{" "}
+                    The brief was to{" "}
                     <span className={CS_HIGHLIGHT_CLASS}>
                       give MSPs a way to turn a written SOP into a living
                       workflow
-                    </span>{" "}
-                    — one that could branch, unlock steps conditionally, trigger
-                    scripts, and apply the exact same rigor whether it ran once
-                    or a thousand times.
+                    </span>
+                    : one that could branch, unlock steps conditionally,
+                    trigger scripts, and run with the same rigor once or a
+                    thousand times.
                   </p>
-                </motion.div>
+                </div>
               </div>
             </section>
 
@@ -474,21 +439,15 @@ export default function CaseStudyRunbooks() {
             <section id="sketches" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
                 {renderHeading("From sketch to canvas")}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Early explorations, from a rough paper sketch to a lo-fi
-                  wireframe to the shipped canvas.
-                </motion.p>
+                <p className={CS_BODY_CLASS}>
+                  Early explorations, in order: a rough paper sketch, a lo-fi
+                  wireframe, and the shipped canvas.
+                </p>
               </div>
-              <motion.div
-                className="rounded-[14px] bg-cs-panel p-[34px] max-lg:rounded-[6px] max-lg:p-[14px]"
-                {...mediaFadeUp}
-              >
+              <div className="rounded-[14px] bg-cs-panel p-[34px] max-lg:rounded-[6px] max-lg:p-[14px]">
                 <ol className="m-0 grid list-none grid-cols-1 gap-[24px] p-0 md:grid-cols-3 max-lg:gap-[14px]">
                   {processStages.map((stage) => (
-                    <li
-                      key={stage.label}
-                      className="flex min-w-0 flex-col gap-[14px]"
-                    >
+                    <li key={stage.src} className="min-w-0">
                       <button
                         type="button"
                         onClick={() => openLightbox(stage)}
@@ -502,36 +461,33 @@ export default function CaseStudyRunbooks() {
                           className="block h-full w-full object-contain"
                         />
                       </button>
-                      <span className="self-start rounded-[20px] bg-cs-frame px-[14px] py-[6px] text-[14px] leading-none font-bold text-cs-fg">
-                        {stage.label}
-                      </span>
                     </li>
                   ))}
                 </ol>
-              </motion.div>
+              </div>
             </section>
 
             {/* NODE DESIGN */}
             <section id="node-design" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
-                {renderHeading("Designing the node, not just the screen")}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  The hardest problem wasn't the canvas — it was the atomic unit
-                  inside it. A runbook step needed to hold very different shapes
-                  of content while staying visually predictable at a glance, so
-                  most of early exploration went into the node itself before a
-                  single connection was drawn:
-                </motion.p>
+                {renderHeading("Designing the node first")}
+                <p className={CS_BODY_CLASS}>
+                  The hardest problem was the atomic unit inside the canvas. A
+                  runbook step had to hold very different shapes of content and
+                  still read predictably at a glance, so most early exploration
+                  went into the node itself, before any connections were drawn.
+                  Its spec covers anatomy, the action-type variants, and every
+                  state.
+                </p>
               </div>
 
               <ol className="m-0 grid list-none grid-cols-1 gap-[24px] p-0 lg:grid-cols-3">
                 {nodeDecisions.map((decision) => (
-                  <motion.li
+                  <li
                     key={decision.number}
                     className="flex flex-col gap-[12px] rounded-[14px] bg-cs-panel p-[28px] max-lg:rounded-[6px] max-lg:p-[24px]"
-                    {...fadeUp}
                   >
-                    <span className="text-[14px] leading-none text-cs-fg-muted tabular-nums">
+                    <span className="text-[14px] leading-none text-cs-fg/60 tabular-nums">
                       {decision.number}
                     </span>
                     <h3 className="text-[20px] leading-[1.2] font-bold text-cs-fg">
@@ -540,60 +496,43 @@ export default function CaseStudyRunbooks() {
                     <p className="text-[16px] leading-[26px] text-cs-fg max-lg:text-[14px] max-lg:leading-[22px]">
                       {decision.body}
                     </p>
-                  </motion.li>
+                  </li>
                 ))}
               </ol>
 
-              <motion.figure className="m-0" {...mediaFadeUp}>
-                {renderMediaButton({
-                  src: nodeSpec,
-                  alt: "Node component specification sheet: anatomy, five action node types, node states, and text overflow behavior",
-                })}
-                <figcaption className={CS_CAPTION_CLASS}>
-                  Node anatomy, action-type variants, and state specs — the
-                  building block every runbook step is made from.
-                </figcaption>
-              </motion.figure>
+              {renderMedia({
+                src: nodeSpec,
+                alt: "Node component specification sheet: anatomy, five action node types, node states, and text overflow behavior",
+              })}
             </section>
 
             {/* SOLUTION */}
             <section id="solution" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
                 {renderHeading(
-                  "A drag-and-drop canvas for building — and running — runbooks",
+                  "A drag-and-drop canvas for building and running runbooks",
                 )}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
+                <p className={CS_BODY_CLASS}>
                   Runbooks assemble on a connected node canvas: tasks unlock the
                   next step on completion, script steps fire real automations
                   (like provisioning a new employee's AD account), and the whole
                   sequence can be applied to any client site from a single
-                  dropdown. Technicians work through it like a checklist with
-                  guardrails —{" "}
+                  dropdown. A list view sits beside the canvas for scanning and
+                  managing runbooks. Technicians work through each one like a
+                  checklist with guardrails:{" "}
                   <span className={CS_HIGHLIGHT_CLASS}>
                     nothing skippable, nothing out of order.
                   </span>
-                </motion.p>
+                </p>
               </div>
 
-              <motion.figure className="m-0" {...mediaFadeUp}>
-                {renderMediaButton(solutionMain)}
-                <figcaption className={CS_CAPTION_CLASS}>
-                  {solutionMain.caption}
-                </figcaption>
-              </motion.figure>
+              {renderMedia(solutionMain)}
 
-              <div className="grid grid-cols-1 gap-x-[24px] gap-y-[44px] md:grid-cols-2 max-lg:gap-y-[34px]">
+              <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2 max-lg:gap-[14px]">
                 {solutionSide.map((media) => (
-                  <motion.figure
-                    key={media.src}
-                    className="m-0"
-                    {...mediaFadeUp}
-                  >
-                    {renderMediaButton(media, "aspect-[16/10]")}
-                    <figcaption className={CS_CAPTION_CLASS}>
-                      {media.caption}
-                    </figcaption>
-                  </motion.figure>
+                  <div key={media.src}>
+                    {renderMedia(media, "aspect-[16/10]")}
+                  </div>
                 ))}
               </div>
             </section>
@@ -602,19 +541,16 @@ export default function CaseStudyRunbooks() {
             <section id="feedback" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
                 {renderHeading("Shipped, and it landed")}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Runbooks shipped as a core PSA module. The reaction from the
-                  team and early customers was immediate — internally it was
-                  called out as "a key feature of SuperOps," and customer
-                  feedback flagged it as "absolutely phenomenal" within days of
-                  release.
-                </motion.p>
+                <p className={CS_BODY_CLASS}>
+                  The launch thread in Slack, followed by the first messages
+                  from customers.
+                </p>
               </div>
 
-              <motion.div className="flex flex-col gap-[18px]" {...fadeUp}>
+              <div className="flex flex-col gap-[18px]">
                 <blockquote className="m-0 max-w-[724px] border-l border-cs-fg pl-[24px] text-[24px] leading-[1.3] text-cs-fg max-lg:text-[18px]">
-                  "Good job on the new Runbooks module, you guys smashed it,
-                  it's amazing!"
+                  “Good job on the new Runbooks module, you guys smashed it,
+                  it's amazing!”
                 </blockquote>
                 <div className="flex flex-wrap gap-[10px] pl-[25px]">
                   {reactions.map((reaction) => (
@@ -623,12 +559,9 @@ export default function CaseStudyRunbooks() {
                     </span>
                   ))}
                 </div>
-              </motion.div>
+              </div>
 
-              <motion.div
-                className="rounded-[14px] bg-cs-panel p-[34px] max-lg:rounded-[6px] max-lg:p-[14px]"
-                {...mediaFadeUp}
-              >
+              <div className="rounded-[14px] bg-cs-panel p-[34px] max-lg:rounded-[6px] max-lg:p-[14px]">
                 <div className="columns-1 gap-[24px] md:columns-2">
                   {testimonials.map((testimonial) => (
                     <button
@@ -636,7 +569,7 @@ export default function CaseStudyRunbooks() {
                       type="button"
                       onClick={() => openLightbox(testimonial)}
                       aria-label={`Open full preview of ${testimonial.alt}`}
-                      className="mb-[24px] block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-[10px] bg-cs-frame shadow-[0_0_10px_rgba(0,0,0,0.06)] last:mb-0 max-lg:mb-[14px]"
+                      className="mb-[24px] block w-full cursor-zoom-in break-inside-avoid overflow-hidden rounded-[10px] bg-cs-frame shadow-[0_0_10px_rgba(0,0,0,0.06)] transition-transform duration-[240ms] ease-cs-out last:mb-0 hover:-translate-y-0.5 max-lg:mb-[14px]"
                     >
                       <img
                         src={testimonial.src}
@@ -647,24 +580,23 @@ export default function CaseStudyRunbooks() {
                     </button>
                   ))}
                 </div>
-              </motion.div>
+              </div>
             </section>
 
             {/* FULL DECK */}
             <section id="full-deck" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
-                {renderHeading("Want the full process?")}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  The full design deck covers research, flows, and edge cases
-                  not shown here.
-                </motion.p>
+                {renderHeading("The full design deck")}
+                <p className={CS_BODY_CLASS}>
+                  Research, flows, and edge cases, in one PDF.
+                </p>
               </div>
-              <motion.div className="flex flex-wrap gap-[14px]" {...fadeUp}>
+              <div className="flex flex-wrap gap-[14px]">
                 <a
                   href={deckPdf}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-[8px] rounded-full bg-cs-fg px-[20px] py-[12px] text-[16px] leading-none font-bold text-cs-frame! transition-opacity duration-150 hover:opacity-80"
+                  className={`inline-flex min-h-[44px] items-center gap-[8px] rounded-full border border-cs-fg bg-cs-fg px-[20px] text-[16px] leading-none font-bold text-cs-frame! hover:-translate-y-px hover:bg-cs-fg/85 ${PRESS_CLASS}`}
                 >
                   View full deck (PDF)
                   <svg
@@ -684,11 +616,11 @@ export default function CaseStudyRunbooks() {
                 <button
                   type="button"
                   onClick={() => navigate("/")}
-                  className="cursor-pointer rounded-full border border-cs-fg px-[20px] py-[12px] text-[16px] leading-none font-bold text-cs-fg transition-colors duration-150 hover:bg-cs-fg hover:text-cs-frame"
+                  className={`inline-flex min-h-[44px] cursor-pointer items-center rounded-full border border-cs-fg px-[20px] text-[16px] leading-none font-bold text-cs-fg hover:-translate-y-px hover:bg-cs-fg hover:text-cs-frame ${PRESS_CLASS}`}
                 >
                   Back to home
                 </button>
-              </motion.div>
+              </div>
             </section>
           </main>
         </div>

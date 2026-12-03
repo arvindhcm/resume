@@ -4,7 +4,35 @@ const ITEM_HEIGHT_PX = 18;
 const ITEM_GAP_PX = 10;
 const SCROLL_OFFSET_PX = 48;
 
-export default function CaseStudySectionNav({ sections, scrollContainerRef }) {
+// Scores each section by how much of the viewport it fills, relative to the
+// most it could fill (its own height, capped at the viewport). A short section
+// that is fully on screen beats a tall one that has mostly scrolled past;
+// ties go to the earlier section.
+function findMostVisibleSectionId(sections, containerRect) {
+  let bestId = sections[0]?.id;
+  let bestScore = -1;
+  for (const section of sections) {
+    const element = document.getElementById(section.id);
+    if (!element) continue;
+    const rect = element.getBoundingClientRect();
+    const visibleHeight =
+      Math.min(rect.bottom, containerRect.bottom) -
+      Math.max(rect.top, containerRect.top);
+    if (visibleHeight <= 0) continue;
+    const score = visibleHeight / Math.min(rect.height, containerRect.height);
+    if (score > bestScore + 0.01) {
+      bestScore = score;
+      bestId = section.id;
+    }
+  }
+  return bestId;
+}
+
+export default function CaseStudySectionNav({
+  sections,
+  scrollContainerRef,
+  highlightMostVisible = false,
+}) {
   const [activeSectionId, setActiveSectionId] = useState(sections[0]?.id);
 
   useEffect(() => {
@@ -14,10 +42,10 @@ export default function CaseStudySectionNav({ sections, scrollContainerRef }) {
     let frameId = 0;
     const updateActiveSection = () => {
       frameId = 0;
-      const containerTop = scrollContainer.getBoundingClientRect().top;
+      const containerRect = scrollContainer.getBoundingClientRect();
       // A section becomes active once its top crosses ~35% of the viewport,
       // so short sections still get highlighted before they scroll past.
-      const activationLine = containerTop + scrollContainer.clientHeight * 0.35;
+      const activationLine = containerRect.top + scrollContainer.clientHeight * 0.35;
       const reachedBottom =
         scrollContainer.scrollTop + scrollContainer.clientHeight >=
         scrollContainer.scrollHeight - 4;
@@ -25,6 +53,8 @@ export default function CaseStudySectionNav({ sections, scrollContainerRef }) {
       let currentId = sections[0]?.id;
       if (reachedBottom) {
         currentId = sections[sections.length - 1]?.id;
+      } else if (highlightMostVisible) {
+        currentId = findMostVisibleSectionId(sections, containerRect);
       } else {
         for (const section of sections) {
           const element = document.getElementById(section.id);
@@ -48,7 +78,7 @@ export default function CaseStudySectionNav({ sections, scrollContainerRef }) {
       window.removeEventListener("resize", onScroll);
       if (frameId) cancelAnimationFrame(frameId);
     };
-  }, [sections, scrollContainerRef]);
+  }, [sections, scrollContainerRef, highlightMostVisible]);
 
   const scrollToSection = (sectionId) => {
     const scrollContainer = scrollContainerRef.current;

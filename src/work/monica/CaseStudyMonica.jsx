@@ -4,14 +4,13 @@ import { MotionConfig, motion } from "framer-motion";
 
 import ImageLightbox from "../../components/ImageLightbox";
 import CaseStudySectionNav from "../../components/CaseStudySectionNav";
+import LoopingVideo from "../../components/LoopingVideo";
 import { useCaseStudyMotion } from "../../lib/useCaseStudyMotion";
 import {
   CS_BODY_CLASS,
-  CS_CAPTION_CLASS,
   CS_HEADING_CLASS,
   CS_HIGHLIGHT_CLASS,
   CS_MEDIA_PANEL_CLASS,
-  CS_MUTED_BODY_CLASS,
   CS_SECTION_CLASS,
   CS_SECTION_HEAD_CLASS,
   CS_STAT_VALUE_CLASS,
@@ -24,9 +23,9 @@ import scriptgen from "./assets/scriptgen.png";
 import worklog from "./assets/worklog.png";
 // import autonomousImg from "./assets/autonomousagents.webp";
 import ticketSummarization from "./assets/ticketSummarization.png";
-import smartWorklogs from "./assets/smartWorklogs.gif";
-import efficiencyReport from "./assets/efficiencyReport.gif";
-import scriptGeneration from "./assets/scriptGeneration.gif";
+import smartWorklogs from "./assets/smartWorklogs.mp4";
+import efficiencyReport from "./assets/efficiencyReport.mp4";
+import scriptGeneration from "./assets/scriptGeneration.mp4";
 import alloptionmonica from "./assets/alloptionmonica.png";
 import similarTicket from "./assets/similarticket.mp4";
 import samGodfrey from "./assets/samGodfrey.webp";
@@ -47,45 +46,35 @@ const projectMeta = [
   { label: "Team", value: "1 designer · PM · AI/ML engineers" },
 ];
 
+const MUTED_TEXT_CLASS =
+  "text-[16px] leading-[26px] text-cs-fg/60 max-lg:text-[14px] max-lg:leading-[22px]";
+
+const PRESS_CLASS =
+  "transition-[transform,background-color,color,border-color] duration-150 ease-cs-out active:scale-[0.98]";
+
 const solutionFeatures = [
   {
     src: alloptionmonica,
-    alt: "Smart ticket deflection suggesting a help article before a ticket is filed",
-    caption: "Smart deflection, suggesting the fix before the ticket exists.",
-    label: "smart deflection",
+    alt: "Monica's action menu on a ticket: recommend solutions, summarise ticket, summarize worklog, similar tickets, compose vendor email, and generate KB",
   },
   {
     src: similarTicket,
     type: "video",
-    alt: "Smart ticket deflection suggesting a help article before a ticket is filed",
-    caption: "Smart deflection, suggesting the fix before the ticket exists.",
-    label: "smart deflection",
+    alt: "Smart deflection: Monica surfacing similar tickets and their fixes before a new ticket is filed",
   },
   {
     src: ticketSummarization,
     alt: "Monica summarizing a long ticket thread into a short, clear summary",
-    caption:
-      "Ticket summarization — tickets and worklogs condensed into quick, clear reads.",
-    label: "ticket summarization",
   },
   {
     src: smartWorklogs,
+    type: "video",
     alt: "Smart worklogs converting a ticket reply into a formatted worklog",
-    caption: "Smart worklogs, generated automatically from replies.",
-    label: "smart worklogs",
   },
-
   {
     src: efficiencyReport,
+    type: "video",
     alt: "Efficiency report summarization highlighting bottlenecks across ticket categories",
-    caption: "Efficiency reports, distilled into the bottlenecks that matter.",
-    label: "efficiency reports",
-  },
-  {
-    src: scriptGeneration,
-    alt: "AI script generation turning a plain instruction into a ready-to-run script",
-    caption: "Script generation, straight from plain instructions.",
-    label: "script generation",
   },
 ];
 
@@ -96,7 +85,7 @@ const processTiers = [
     tier: "01 · Your second set of eyes",
     title: "AI‑powered assistance",
     description:
-      "Monica suggests next steps to help the team move faster — from generating scripts to spotting efficiency gaps across ticket categories.",
+      "Monica suggests next steps to help the team move faster, from generating scripts to spotting efficiency gaps across ticket categories.",
   },
   {
     src: worklog,
@@ -104,22 +93,22 @@ const processTiers = [
     tier: "02 · Your trusted sidekick",
     title: "Ask Monica",
     description:
-      "Monica evolves from assistance to execution, handling routine IT tasks under supervision so the team can focus on higher-value work.",
+      "Monica moves from assistance to execution, handling routine IT tasks under supervision so the team can focus on higher-value work.",
   },
 ];
 
 const glanceSteps = [
   {
     label: "Challenge",
-    headline: "Technicians didn't just need faster answers.",
+    headline: "Technicians needed to know when to trust an AI action.",
     detail:
-      "They needed to know when to trust an AI action outright, and when to keep a hand on the wheel.",
+      "Faster answers helped only once they knew when to let it act outright and when to keep a hand on the wheel.",
   },
   {
     label: "Approach",
     headline: "Split autonomy into explicit, escalating tiers.",
     detail:
-      "Assistance, supervised execution, and full autonomy, instead of one black box.",
+      "Assistance, supervised execution, and full autonomy, each with its own mode and visual language.",
   },
   {
     label: "Solution",
@@ -129,16 +118,10 @@ const glanceSteps = [
   },
 ];
 
-const glanceImpactStats = [
+const impactStats = [
   { value: "+40%", label: "Higher technician productivity" },
   { value: "80%", label: "Fewer tickets reaching the queue" },
   { value: "30%", label: "Lower operational costs" },
-];
-
-const resultStats = [
-  { value: "30%", label: "lower operational costs" },
-  { value: "40%", label: "higher technician productivity" },
-  { value: "80%", label: "fewer tickets reaching the queue" },
 ];
 
 // EDIT: swap copy, links, and credits for your own version of this story.
@@ -163,32 +146,52 @@ export default function CaseStudyMonica() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [navigate, lightboxImage]);
 
-  const { fadeUp, mediaFadeUp, headingMask, headingRise, dividerGrow } =
-    useCaseStudyMotion(scrollContainerRef);
+  // Only the overview enters; the rest of the page sits still while scrolling.
+  const { fadeUp, mediaFadeUp, headingMask, headingRise } = useCaseStudyMotion(
+    scrollContainerRef,
+    { skipRevealWhenReducedMotion: true },
+  );
 
   const openLightbox = (media) =>
     setLightboxImage({ src: media.src, alt: media.alt, type: media.type });
 
-  const renderHeading = (text, Tag = "h2") => (
-    <Tag className={CS_HEADING_CLASS}>
-      <motion.span className="block overflow-hidden" {...headingMask}>
-        <motion.span className="block" {...headingRise}>
-          {text}
-        </motion.span>
-      </motion.span>
-    </Tag>
-  );
+  const renderHeading = (text) => <h2 className={CS_HEADING_CLASS}>{text}</h2>;
 
   const renderStatGrid = (stats) => (
     <div className="grid grid-cols-1 gap-y-[34px] sm:grid-cols-[max-content_max-content] sm:gap-x-[114px] sm:gap-y-[54px] max-lg:sm:gap-x-[54px]">
       {stats.map((stat) => (
-        <motion.div key={stat.label} className="flex flex-col" {...fadeUp}>
+        <div key={stat.label} className="flex flex-col">
           <p className={CS_STAT_VALUE_CLASS}>{stat.value}</p>
-          <p className={CS_MUTED_BODY_CLASS}>{stat.label}</p>
-        </motion.div>
+          <p className={MUTED_TEXT_CLASS}>{stat.label}</p>
+        </div>
       ))}
     </div>
   );
+
+  const renderMedia = (media) =>
+    media.type === "video" ? (
+      <LoopingVideo
+        src={media.src}
+        label={media.alt}
+        onOpen={() => openLightbox(media)}
+        className="rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
+        videoClassName="h-auto"
+      />
+    ) : (
+      <button
+        type="button"
+        onClick={() => openLightbox(media)}
+        aria-label={`Open full preview of ${media.alt}`}
+        className={`group ${CS_MEDIA_PANEL_CLASS}`}
+      >
+        <img
+          src={media.src}
+          alt={media.alt}
+          loading="lazy"
+          className="block h-auto w-full transition-transform duration-300 ease-cs-out group-hover:scale-[1.02]"
+        />
+      </button>
+    );
 
   const backArrow = (
     <svg
@@ -216,11 +219,11 @@ export default function CaseStudyMonica() {
         className="pointer-events-auto fixed inset-0 z-[1000] overflow-y-auto overflow-x-clip bg-cs-bg font-lato text-cs-fg antialiased"
       >
         <header className="liquid-glass relative z-10 border-b border-border">
-          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[16px] px-[24px] py-[16px] lg:px-[84px]">
+          <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-[16px] px-[24px] py-[12px] lg:px-[84px]">
             <button
               type="button"
               onClick={() => navigate("/")}
-              className="inline-flex cursor-pointer items-center gap-[8px] rounded-full border border-border bg-surface py-[9px] pr-[16px] pl-[12px] text-[14px] font-medium text-ink transition-[transform,border-color] duration-150 ease-[ease] hover:-translate-x-[2px] hover:border-border-strong"
+              className={`inline-flex min-h-[44px] cursor-pointer items-center gap-[8px] rounded-full border border-border bg-surface pr-[16px] pl-[12px] text-[14px] font-medium text-ink hover:-translate-x-[2px] hover:border-border-strong ${PRESS_CLASS}`}
             >
               <span className="inline-flex size-4 shrink-0">{backArrow}</span>
               Back to Profile
@@ -229,7 +232,7 @@ export default function CaseStudyMonica() {
               href="https://superops.com/monica-ai"
               target="_blank"
               rel="noopener noreferrer"
-              className="group inline-flex items-center gap-[6px] text-[15px] font-medium text-accent-ink! transition-colors duration-150 hover:text-ink!"
+              className="group inline-flex min-h-[44px] items-center gap-[6px] text-[15px] font-medium text-accent-ink! transition-colors duration-150 hover:text-ink!"
             >
               See Monica AI
               <span className="transition-transform duration-150 ease-[ease] group-hover:translate-x-[2px]">
@@ -245,7 +248,7 @@ export default function CaseStudyMonica() {
               <button
                 type="button"
                 onClick={() => navigate("/")}
-                className="group flex cursor-pointer items-center gap-[8px] text-[14px] text-cs-fg-muted transition-colors duration-[240ms] ease-cs-out hover:text-cs-fg"
+                className="group flex cursor-pointer items-center gap-[8px] text-[14px] text-cs-fg/60 transition-colors duration-[240ms] ease-cs-out hover:text-cs-fg"
               >
                 <span className="inline-flex size-[18px] shrink-0 transition-transform duration-[160ms] ease-cs-out group-hover:-translate-x-0.5">
                   {backArrow}
@@ -275,7 +278,7 @@ export default function CaseStudyMonica() {
                     </motion.span>
                   </h1>
                   <motion.p
-                    className="text-[24px] leading-[1.2] text-cs-fg-muted max-lg:text-[16px]"
+                    className="text-[24px] leading-[1.2] text-cs-fg/60 max-lg:text-[16px]"
                     {...fadeUp}
                   >
                     Designing trust into an AI that gets to act on its own
@@ -283,9 +286,9 @@ export default function CaseStudyMonica() {
                 </div>
 
                 <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  A tiered agentic experience for IT teams — from a suggestion in
-                  the margin to an agent that resolves the ticket outright — built
-                  so technicians could tell, at every step,{" "}
+                  A tiered agentic experience for IT teams, from a suggestion in
+                  the margin to an agent that resolves the ticket outright,
+                  built so technicians could tell at every step{" "}
                   <span className={CS_HIGHLIGHT_CLASS}>
                     exactly how much they could trust it.
                   </span>
@@ -297,7 +300,7 @@ export default function CaseStudyMonica() {
                 >
                   {projectMeta.map((meta) => (
                     <div key={meta.label} className="flex flex-col gap-[4px]">
-                      <dt className="text-[14px] leading-[18px] text-cs-fg-muted">
+                      <dt className="text-[14px] leading-[18px] text-cs-fg/60">
                         {meta.label}
                       </dt>
                       <dd className="m-0 text-[16px] leading-[22px] text-cs-fg">
@@ -308,14 +311,12 @@ export default function CaseStudyMonica() {
                 </motion.dl>
               </div>
 
-              <motion.div
-                className="w-full max-w-[724px] overflow-hidden rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
-                {...mediaFadeUp}
-              >
-                <img
+              <motion.div className="w-full max-w-[724px]" {...mediaFadeUp}>
+                <LoopingVideo
                   src={scriptGeneration}
-                  alt="Monica AI product walkthrough inside the SuperOps console"
-                  className="block h-auto w-full"
+                  label="Monica generating a ready-to-run script from a plain instruction inside the SuperOps console"
+                  className="rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
+                  videoClassName="h-auto"
                 />
               </motion.div>
             </section>
@@ -332,32 +333,24 @@ export default function CaseStudyMonica() {
                     className="flex flex-col gap-y-[64px] max-lg:gap-y-[44px]"
                   >
                     {index > 0 && (
-                      <motion.div
-                        aria-hidden="true"
-                        className="h-px w-full origin-left bg-cs-divider"
-                        {...dividerGrow}
-                      />
+                      <div aria-hidden="true" className="h-px w-full bg-cs-divider" />
                     )}
                     <div className={CS_SUMMARY_ROW_CLASS}>
                       {renderHeading(step.label)}
                       <div className={CS_SUMMARY_VALUE_CLASS}>
-                        <motion.p className={CS_BODY_CLASS} {...fadeUp}>
+                        <p className={CS_BODY_CLASS}>
                           <span className={CS_HIGHLIGHT_CLASS}>
                             {step.headline}
                           </span>{" "}
                           {step.detail}
-                        </motion.p>
+                        </p>
                       </div>
                     </div>
                   </div>
                 ))}
               </section>
 
-              <motion.div
-                aria-hidden="true"
-                className="h-px w-full origin-left bg-cs-divider"
-                {...dividerGrow}
-              />
+              <div aria-hidden="true" className="h-px w-full bg-cs-divider" />
 
               <section
                 id="impact"
@@ -365,7 +358,7 @@ export default function CaseStudyMonica() {
               >
                 {renderHeading("Impact")}
                 <div className={CS_SUMMARY_VALUE_CLASS}>
-                  {renderStatGrid(glanceImpactStats)}
+                  {renderStatGrid(impactStats)}
                 </div>
               </section>
             </div>
@@ -376,63 +369,61 @@ export default function CaseStudyMonica() {
                 {renderHeading(
                   "AI that acts is only useful if people believe its judgment",
                 )}
-                <motion.div className="flex flex-col gap-[16px]" {...fadeUp}>
+                <div className="flex flex-col gap-[16px]">
                   <p className={CS_BODY_CLASS}>
                     IT teams were drowning in repetitive tickets, worklogs, and
-                    scripts — the kind of work that's tedious but too
-                    consequential to hand to a model that just "sounds
-                    confident." Every automation vendor promised efficiency;
-                    almost none earned the right to actually take the action,
-                    because none of them showed their reasoning.
+                    scripts: work that's tedious but too consequential to hand
+                    to a model that only “sounds confident.” Every automation
+                    vendor promised efficiency; almost none earned the right to
+                    take the action, because none of them showed their
+                    reasoning.
                   </p>
                   <p className={CS_BODY_CLASS}>
-                    The design problem wasn't the model — it was the interface
-                    around it:{" "}
+                    So the design problem sat in the interface around the
+                    model:{" "}
                     <span className={CS_HIGHLIGHT_CLASS}>
                       how do you let an AI agent's authority grow, screen by
                       screen, at exactly the pace a technician's trust in it
                       grows too?
                     </span>
                   </p>
-                </motion.div>
+                </div>
               </div>
             </section>
 
-            {/* PROCESS — tiers of autonomy */}
+            {/* PROCESS: tiers of autonomy */}
             <section id="process" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
                 {renderHeading("Process")}
                 {/* {renderHeading("Two Tiers of trust, not one big black box")} */}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Rather than ship one omniscient assistant, Monica's autonomy was
-                  designed as a ladder a team climbs deliberately — each rung with
-                  its own visual language, so technicians always know which mode
-                  they're in.
-                </motion.p>
+                <p className={CS_BODY_CLASS}>
+                  Monica's autonomy was designed as a ladder a team climbs
+                  deliberately, each rung with its own visual language, so
+                  technicians always know which mode they're in.
+                </p>
               </div>
 
               <div className="grid grid-cols-1 gap-[24px] md:grid-cols-2">
                 {processTiers.map((tier) => (
-                  <motion.figure
+                  <article
                     key={tier.title}
-                    className="m-0 flex flex-col overflow-hidden rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
-                    {...mediaFadeUp}
+                    className="flex flex-col overflow-hidden rounded-[14px] bg-cs-panel max-lg:rounded-[6px]"
                   >
                     <button
                       type="button"
                       onClick={() => openLightbox(tier)}
                       aria-label={`Open full preview of ${tier.title}`}
-                      className="block w-full cursor-zoom-in bg-cs-frame transition-opacity duration-150 hover:opacity-90"
+                      className="group block w-full cursor-zoom-in overflow-hidden bg-cs-frame"
                     >
                       <img
                         src={tier.src}
                         alt={tier.alt}
                         loading="lazy"
-                        className="block h-auto w-full"
+                        className="block h-auto w-full transition-transform duration-300 ease-cs-out group-hover:scale-[1.02]"
                       />
                     </button>
-                    <figcaption className="flex flex-1 flex-col gap-[12px] p-[28px] max-lg:p-[24px]">
-                      <span className="text-[14px] leading-none text-cs-fg-muted">
+                    <div className="flex flex-1 flex-col gap-[12px] p-[28px] max-lg:p-[24px]">
+                      <span className="text-[14px] leading-none text-cs-fg/60">
                         {tier.tier}
                       </span>
                       <h3 className="text-[20px] leading-[1.2] font-bold text-cs-fg">
@@ -441,8 +432,8 @@ export default function CaseStudyMonica() {
                       <p className="text-[16px] leading-[26px] text-cs-fg max-lg:text-[14px] max-lg:leading-[22px]">
                         {tier.description}
                       </p>
-                    </figcaption>
-                  </motion.figure>
+                    </div>
+                  </article>
                 ))}
 
                 {/* <motion.figure
@@ -471,55 +462,23 @@ export default function CaseStudyMonica() {
               </div>
             </section>
 
-            {/* SOLUTION — feature demos */}
+            {/* SOLUTION: feature demos */}
             <section id="solution" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
                 {renderHeading("The solution")}
                 {/* {renderHeading("Watch Monica work")} */}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Five surfaces where the AI edge shows up in the daily grind:
-                  turning tickets into summaries, replies into worklogs, plain
-                  instructions into scripts, reports into flagged bottlenecks,
-                  and incoming issues into deflected tickets before they're ever
-                  filed.
-                </motion.p>
+                <p className={CS_BODY_CLASS}>
+                  Monica sits in one menu on every ticket. From there it deflects
+                  incoming issues by surfacing similar tickets before a new one
+                  is filed, turns long threads into summaries and replies into
+                  worklogs, flags bottlenecks in efficiency reports, and writes
+                  scripts from plain instructions.
+                </p>
               </div>
 
-              <div className="grid grid-cols-1 items-start gap-x-[24px] gap-y-[44px] sm:grid-cols-2 lg:grid-cols-3 max-lg:gap-y-[34px]">
+              <div className="grid grid-cols-1 items-start gap-[24px] sm:grid-cols-2 lg:grid-cols-3 max-lg:gap-[14px]">
                 {solutionFeatures.map((feature) => (
-                  <motion.figure
-                    key={feature.label + feature.src}
-                    className="m-0"
-                    {...mediaFadeUp}
-                  >
-                    <button
-                      type="button"
-                      onClick={() => openLightbox(feature)}
-                      aria-label={`Open full preview of ${feature.label}`}
-                      className={`${CS_MEDIA_PANEL_CLASS} transition-opacity duration-150 hover:opacity-90`}
-                    >
-                      {feature.type === "video" ? (
-                        <video
-                          src={feature.src}
-                          autoPlay
-                          muted
-                          loop
-                          playsInline
-                          className="block h-auto w-full"
-                        />
-                      ) : (
-                        <img
-                          src={feature.src}
-                          alt={feature.alt}
-                          loading="lazy"
-                          className="block h-auto w-full"
-                        />
-                      )}
-                    </button>
-                    <figcaption className={CS_CAPTION_CLASS}>
-                      {feature.caption}
-                    </figcaption>
-                  </motion.figure>
+                  <div key={feature.src}>{renderMedia(feature)}</div>
                 ))}
               </div>
             </section>
@@ -567,25 +526,21 @@ export default function CaseStudyMonica() {
             {/* RESULTS */}
             <section id="results" className={CS_SECTION_CLASS}>
               <div className={CS_SECTION_HEAD_CLASS}>
-                {renderHeading(
-                  "Shipped autonomy that teams actually let off the leash",
-                )}
-                <motion.p className={CS_BODY_CLASS} {...fadeUp}>
-                  Monica shipped across the tiered experience end-to-end — from
+                {renderHeading("Shipped autonomy that teams let off the leash")}
+                <p className={CS_BODY_CLASS}>
+                  Monica shipped across the tiered experience end to end, from
                   the first inline suggestion to fully autonomous agents running
-                  against policy — and IT teams graduated up the trust ladder
-                  faster than expected.
-                </motion.p>
+                  against policy, and IT teams moved up the trust ladder faster
+                  than expected.
+                </p>
               </div>
 
-              {renderStatGrid(resultStats)}
-
-              <motion.figure className="m-0 flex flex-col gap-[24px]" {...fadeUp}>
+              <figure className="m-0 flex flex-col gap-[24px]">
                 <blockquote className="m-0 max-w-[724px] border-l border-cs-fg pl-[24px] text-[24px] leading-[1.3] text-cs-fg max-lg:text-[18px]">
-                  "The AI features in SuperOps have made our support more
+                  “The AI features in SuperOps have made our support more
                   efficient and let us focus on the bigger picture. Ticket
                   summarisation keeps us on top of things, while approved
-                  AI-written scripts have been a breakthrough for our support."
+                  AI-written scripts have been a breakthrough for our support.”
                 </blockquote>
                 <figcaption className="flex items-center gap-[12px] pl-[25px]">
                   <img
@@ -598,12 +553,12 @@ export default function CaseStudyMonica() {
                     <span className="text-[16px] leading-[22px] font-bold text-cs-fg">
                       Sam Godfrey
                     </span>
-                    <span className="text-[14px] leading-[20px] text-cs-fg-muted">
+                    <span className="text-[14px] leading-[20px] text-cs-fg/60">
                       Co-Founder &amp; Director, TaskGroup (CompuTask Ltd)
                     </span>
                   </div>
                 </figcaption>
-              </motion.figure>
+              </figure>
             </section>
           </main>
         </div>
