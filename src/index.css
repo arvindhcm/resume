@@ -47,24 +47,24 @@
   --work-sand-ink-muted: rgba(43, 33, 23, 0.7);
   --work-sand-tag: rgba(43, 33, 23, 0.1);
 
-  /* ---- Play: Liquid bar chart (night glass, neon fill) ---- */
+  /* ---- Play: Liquid bar chart (graphite glass, Color Hunt "Citrus sorbet" fill) ---- */
   --liquid-night: #111214;
-  --liquid-cherry-surface: #FFA294;
-  --liquid-cherry-mid: #FF4B4B;
-  --liquid-cherry-deep: #B3162E;
-  --liquid-cherry-back: #8F1527;
-  --liquid-aqua-surface: #7DF9FF;
-  --liquid-aqua-mid: #22C3F2;
-  --liquid-aqua-deep: #2F55FF;
-  --liquid-aqua-back: #1B86C4;
-  --liquid-lime-surface: #C4FF7A;
-  --liquid-lime-mid: #3FE39C;
-  --liquid-lime-deep: #0C9C9F;
-  --liquid-lime-back: #1D9473;
-  --liquid-amber-surface: #FFE57A;
-  --liquid-amber-mid: #FF9F43;
-  --liquid-amber-deep: #FF4D6D;
-  --liquid-amber-back: #D2603A;
+  --liquid-teal-surface: #1BE8FE;
+  --liquid-teal-mid: #01C5C4;
+  --liquid-teal-deep: #005742;
+  --liquid-teal-back: #003830;
+  --liquid-lime-surface: #D2EDB0;
+  --liquid-lime-mid: #B8DE6F;
+  --liquid-lime-deep: #ABBC20;
+  --liquid-lime-back: #819A23;
+  --liquid-sand-surface: #FAF7D1;
+  --liquid-sand-mid: #F1E189;
+  --liquid-sand-deep: #EF9D1A;
+  --liquid-sand-back: #D29D19;
+  --liquid-orange-surface: #F8C882;
+  --liquid-orange-mid: #F39233;
+  --liquid-orange-deep: #B53103;
+  --liquid-orange-back: #913A08;
 
   /* ---- Sticky notes (case study insight boards) ---- */
   --sticky-yellow: #FFFBEC;

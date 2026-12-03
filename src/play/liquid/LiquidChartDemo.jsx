@@ -28,16 +28,10 @@ const FULL_TURN = Math.PI * 2;
 // Full class strings so Tailwind can see them; bar N uses palette N.
 const LIQUID_PALETTES = [
   {
-    surface: "[stop-color:var(--liquid-cherry-surface)]",
-    mid: "[stop-color:var(--liquid-cherry-mid)]",
-    deep: "[stop-color:var(--liquid-cherry-deep)]",
-    back: "fill-[var(--liquid-cherry-back)]",
-  },
-  {
-    surface: "[stop-color:var(--liquid-aqua-surface)]",
-    mid: "[stop-color:var(--liquid-aqua-mid)]",
-    deep: "[stop-color:var(--liquid-aqua-deep)]",
-    back: "fill-[var(--liquid-aqua-back)]",
+    surface: "[stop-color:var(--liquid-teal-surface)]",
+    mid: "[stop-color:var(--liquid-teal-mid)]",
+    deep: "[stop-color:var(--liquid-teal-deep)]",
+    back: "fill-[var(--liquid-teal-back)]",
   },
   {
     surface: "[stop-color:var(--liquid-lime-surface)]",
@@ -46,10 +40,16 @@ const LIQUID_PALETTES = [
     back: "fill-[var(--liquid-lime-back)]",
   },
   {
-    surface: "[stop-color:var(--liquid-amber-surface)]",
-    mid: "[stop-color:var(--liquid-amber-mid)]",
-    deep: "[stop-color:var(--liquid-amber-deep)]",
-    back: "fill-[var(--liquid-amber-back)]",
+    surface: "[stop-color:var(--liquid-sand-surface)]",
+    mid: "[stop-color:var(--liquid-sand-mid)]",
+    deep: "[stop-color:var(--liquid-sand-deep)]",
+    back: "fill-[var(--liquid-sand-back)]",
+  },
+  {
+    surface: "[stop-color:var(--liquid-orange-surface)]",
+    mid: "[stop-color:var(--liquid-orange-mid)]",
+    deep: "[stop-color:var(--liquid-orange-deep)]",
+    back: "fill-[var(--liquid-orange-back)]",
   },
 ];
 
@@ -280,7 +280,7 @@ export default function LiquidChartDemo() {
   return (
     <div
       ref={containerRef}
-      className="pointer-events-auto absolute inset-0 flex flex-col overflow-hidden bg-[var(--liquid-night)] px-10 pt-7 pb-6 max-[560px]:px-3 max-[560px]:pt-2.5 max-[560px]:pb-2"
+      className="pointer-events-auto absolute inset-0 flex flex-col overflow-hidden bg-[var(--liquid-night)] px-10 pt-7 pb-10 max-[560px]:px-3 max-[560px]:pt-2.5 max-[560px]:pb-2"
     >
       <div className="flex items-center justify-between gap-3">
         <label
@@ -328,7 +328,7 @@ export default function LiquidChartDemo() {
 
       <div
         aria-hidden="true"
-        className="mt-6 grid min-h-0 flex-1 grid-cols-4 gap-6 max-[560px]:mt-2 max-[560px]:gap-2"
+        className="mt-10 grid min-h-0 flex-1 grid-cols-4 gap-6 max-[560px]:mt-2 max-[560px]:gap-2"
       >
         {dataset.bars.map((barData, index) => {
           const gradientId = `${idPrefix}-liquid-${index}`;
@@ -349,7 +349,7 @@ export default function LiquidChartDemo() {
               </span>
               <div
                 ref={index === 0 ? measureRef : undefined}
-                className="mt-3 min-h-0 w-[58%] max-w-[104px] flex-1 max-[560px]:mt-1.5"
+                className="mt-3 min-h-0 w-[50%] max-w-[88px] flex-1 max-[560px]:mt-1.5"
               >
                 {geometry && (
                   <svg
