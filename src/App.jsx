@@ -144,7 +144,7 @@ function Home() {
             <BentoCard
               id="work1"
               ref={registerCard}
-              className="card card--work work-mint work-featured span-4c span-2r card--clickable"
+              className="card card--work work-mint work-featured span-4c span-2r card--clickable max-[560px]:flex-col-reverse! max-[560px]:gap-5!"
               role="button"
               tabIndex={0}
               data-cursor-label="Show details"
@@ -165,7 +165,7 @@ function Home() {
                   </p>
                 </div>
               </div>
-              <div className="flex w-1/2 items-center justify-center p-8">
+              <div className="flex w-1/2 items-center justify-center p-8 max-[560px]:w-full max-[560px]:p-4">
                 <video
                   className="max-h-full max-w-full rounded-sm"
                   src={runbookDemo}
@@ -187,7 +187,7 @@ function Home() {
             <BentoCard
               id="work2"
               ref={registerCard}
-              className="card card--work work-sky work-featured span-4c span-2r card--clickable"
+              className="card card--work work-sky work-featured span-4c span-2r card--clickable max-[560px]:flex-col-reverse! max-[560px]:gap-5!"
               role="button"
               tabIndex={0}
               data-cursor-label="Show details"
@@ -208,7 +208,7 @@ function Home() {
                   </p>
                 </div>
               </div>
-              <div className="flex w-3/5 items-center justify-center">
+              <div className="flex w-3/5 items-center justify-center max-[560px]:w-full">
                 <video
                   className="max-h-full max-w-full rounded-sm"
                   src={similarTicket}
@@ -230,7 +230,7 @@ function Home() {
             <BentoCard
               id="work3"
               ref={registerCard}
-              className="card card--work work-featured span-4c span-2r card--clickable bg-[radial-gradient(55%_60%_at_20%_15%,var(--work-sand-light),transparent_65%),radial-gradient(60%_65%_at_85%_90%,var(--work-sand-deep),transparent_70%),linear-gradient(150deg,var(--work-sand-light)_0%,var(--work-sand)_55%,var(--work-sand-deep)_100%)]"
+              className="card card--work work-featured span-4c span-2r card--clickable max-[560px]:flex-col-reverse! max-[560px]:gap-5! bg-[radial-gradient(55%_60%_at_20%_15%,var(--work-sand-light),transparent_65%),radial-gradient(60%_65%_at_85%_90%,var(--work-sand-deep),transparent_70%),linear-gradient(150deg,var(--work-sand-light)_0%,var(--work-sand)_55%,var(--work-sand-deep)_100%)]"
               role="button"
               tabIndex={0}
               data-cursor-label="Show details"
@@ -254,7 +254,7 @@ function Home() {
                   </p>
                 </div>
               </div>
-              <div className="relative flex w-3/5 items-center justify-center">
+              <div className="relative flex w-3/5 items-center justify-center max-[560px]:w-full">
                 <img
                   className="max-h-full max-w-full rounded-sm shadow-md"
                   src={sqlEditorPreview}

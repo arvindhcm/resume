@@ -218,13 +218,13 @@ export default function PlayPage() {
       <main className="min-h-svh pt-7 pb-[90px]">
         <section className="pointer-events-auto mx-auto max-w-[1120px] px-[25px] pt-24 max-[560px]:pt-16">
           <h1 className={SECTION_HEADING_CLASS}>Play</h1>
-          <div className="mt-5 flex items-end justify-between gap-8">
+          <div className="mt-5 flex items-end justify-between gap-8 max-[560px]:flex-col max-[560px]:items-stretch max-[560px]:gap-5">
             {/* EDIT: intro copy */}
             <p className="m-0 max-w-[620px] text-[15.5px] leading-[1.7] text-muted">
               Side projects, interface experiments and things I built just to
               see if they&rsquo;d feel nice to use.
             </p>
-            <div className="flex shrink-0 gap-3">
+            <div className="flex shrink-0 gap-3 max-[560px]:self-end">
               <CarouselArrowButton
                 direction="prev"
                 label="Previous project"
