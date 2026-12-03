@@ -21,16 +21,16 @@ import LiquidChartDemo from "./liquid/LiquidChartDemo.jsx";
 // renders that component live in the card instead.
 const PLAY_ITEMS = [
   {
-    title: "Liquid Bar Chart",
-    description:
-      "I reimagined the bar chart as liquid. Switch seasons and watch each bar slosh to its new level.",
-    demo: LiquidChartDemo,
-  },
-  {
     title: "Gooey Action Button",
     description: "Tap the + to try this bottom nav concept",
     // EDIT: add an `href` once the standalone demo is deployed to show "Visit".
     demo: GooeyFabDemo,
+  },
+  {
+    title: "Liquid Bar Chart",
+    description:
+      "I reimagined the bar chart as liquid. Switch seasons and watch each bar slosh to its new level.",
+    demo: LiquidChartDemo,
   },
   // {
   //   title: "Transition Playground",
@@ -228,8 +228,7 @@ export default function PlayPage() {
           <div className="mt-5 flex items-end justify-between gap-8 max-[560px]:flex-col max-[560px]:items-stretch max-[560px]:gap-5">
             {/* EDIT: intro copy */}
             <p className="m-0 max-w-[620px] text-[15.5px] leading-[1.7] text-muted">
-              Side projects, interface experiments and things I built just to
-              see if they&rsquo;d feel nice to use.
+              My design playground for thought experiments
             </p>
             <div className="flex shrink-0 gap-3 max-[560px]:self-end">
               <CarouselArrowButton
