@@ -19,7 +19,7 @@ const AUTOPLAY_CLOSED_HOLD_MS = 1400;
 const AUTOPLAY_IDLE_BEFORE_RESUME_MS = 4000;
 const AUTOPLAY_PAUSED_RECHECK_MS = 500;
 
-export default function GooeyFabDemo() {
+export default function GooeyFabDemo({ isActive = true }) {
   const containerRef = useRef(null);
   const fabRef = useRef(null);
   const [speed, setSpeed] = useState("1");
@@ -54,6 +54,10 @@ export default function GooeyFabDemo() {
     const container = containerRef.current;
     const fab = fabRef.current;
     if (!container || !fab) return;
+    if (!isActive) {
+      if (fab.isOpen) fab.close();
+      return;
+    }
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
     const speedFactor = parseFloat(speed) || 1;
@@ -112,7 +116,7 @@ export default function GooeyFabDemo() {
       container.removeEventListener("keydown", markInteraction);
       container.removeEventListener("focusin", markInteraction);
     };
-  }, [speed]);
+  }, [speed, isActive]);
 
   return (
     <div
@@ -154,7 +158,11 @@ export default function GooeyFabDemo() {
       </p>
 
       <div className="absolute bottom-[3%] left-1/2 w-[min(92%,440px)] -translate-x-1/2 max-[560px]:w-[82%]">
-        <gooey-fab ref={fabRef} speed={speed} />
+        <gooey-fab
+          ref={fabRef}
+          speed={speed}
+          class="[--gooey-tab-active:var(--gooey-tab-inactive)]"
+        />
       </div>
     </div>
   );

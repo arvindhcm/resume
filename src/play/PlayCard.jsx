@@ -39,7 +39,7 @@ export default function PlayCard({
               isActive ? "" : "opacity-80 peer-hover:opacity-100"
             }`}
           >
-            <LiveDemo />
+            <LiveDemo isActive={isActive} />
           </div>
         </>
       ) : (
