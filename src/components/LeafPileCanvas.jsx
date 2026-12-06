@@ -1,8 +1,8 @@
 import { useEffect, useRef } from "react";
 import { LeafPile, LEAF_SKY_HEIGHT } from "../lib/leafPile.js";
+import { currentPixelRatio, onPixelRatioChange } from "../lib/pixelRatio.js";
 
 const MAX_EXTRA_LEAVES = 90;
-const currentPixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
 
 export default function LeafPileCanvas({
   sceneRef,
@@ -21,6 +21,7 @@ export default function LeafPileCanvas({
 }) {
   const canvasRef = useRef(null);
   const hitAreaRef = useRef(null);
+  const pixelRatioRef = useRef(1);
   const lastPointerRef = useRef({ x: 0, time: 0 });
   const callbacksRef = useRef({ onToss, onTreeHit });
   callbacksRef.current = { onToss, onTreeHit };
@@ -59,17 +60,25 @@ export default function LeafPileCanvas({
     const pile = new LeafPile({ colors, count, pileCenter, veinColor });
     pileRef.current = pile;
     const canvas = canvasRef.current;
-    const observer = new ResizeObserver(([entry]) => {
-      const { width, height } = entry.contentRect;
+    let sceneSize = null;
+    const fitCanvas = () => {
+      if (!sceneSize) return;
       const pixelRatio = currentPixelRatio();
-      canvas.width = Math.round(width * pixelRatio);
-      canvas.height = Math.round((height + LEAF_SKY_HEIGHT) * pixelRatio);
-      pile.resize(width, height);
+      pixelRatioRef.current = pixelRatio;
+      canvas.width = Math.round(sceneSize.width * pixelRatio);
+      canvas.height = Math.round((sceneSize.height + LEAF_SKY_HEIGHT) * pixelRatio);
       pile.draw(canvas.getContext("2d"), pixelRatio);
+    };
+    const observer = new ResizeObserver(([entry]) => {
+      sceneSize = { width: entry.contentRect.width, height: entry.contentRect.height };
+      pile.resize(sceneSize.width, sceneSize.height);
+      fitCanvas();
     });
     observer.observe(sceneRef.current);
+    const stopWatchingPixelRatio = onPixelRatioChange(fitCanvas);
     return () => {
       observer.disconnect();
+      stopWatchingPixelRatio();
       pileRef.current = null;
     };
   }, [colors.join(), veinColor, count, pileCenter]);
@@ -91,7 +100,7 @@ export default function LeafPileCanvas({
           if (treeRect) pile.dropFrom(treeRect, 1, pile.count + MAX_EXTRA_LEAVES);
         }
         pile.step(deltaSeconds);
-        if (pile.needsDraw) pile.draw(canvas.getContext("2d"), currentPixelRatio());
+        if (pile.needsDraw) pile.draw(canvas.getContext("2d"), pixelRatioRef.current);
       }
       lastTime = now;
       frame = requestAnimationFrame(tick);

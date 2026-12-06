@@ -1,10 +1,10 @@
 import { useEffect, useRef } from "react";
 import { PixelFootballer } from "../lib/pixelFootballer.js";
 import { readCssColor } from "../lib/cssTokens.js";
+import { currentPixelRatio, onPixelRatioChange } from "../lib/pixelRatio.js";
 import footballerSprite from "./assets/footballer.png";
 
 const CANVAS_HEIGHT = 150;
-const currentPixelRatio = () => Math.min(2, window.devicePixelRatio || 1);
 
 const readBallPalette = () => ({
   K: readCssColor("--ink", "#0D0D0D"),
@@ -31,6 +31,7 @@ export default function PixelFootballerCanvas({ sceneRef, treeRef, pileRef, isCo
       ballPixelSize: isCompact ? 2 : 2.5,
     });
     let sceneHeight = 0;
+    let pixelRatio = 1;
     let isVisible = false;
 
     // The player stays left of the tree trunk so they never run under the links column.
@@ -41,13 +42,14 @@ export default function PixelFootballerCanvas({ sceneRef, treeRef, pileRef, isCo
         ? treeRect.left + treeRect.width / 2 - sceneRect.left
         : sceneRect.width;
       sceneHeight = sceneRect.height;
-      const pixelRatio = currentPixelRatio();
+      pixelRatio = currentPixelRatio();
       canvas.width = Math.round(sceneRect.width * pixelRatio);
       canvas.height = Math.round(CANVAS_HEIGHT * pixelRatio);
       footballer.resize({ fieldStart: 0, fieldEnd, groundY: sceneRect.height - 1 });
     };
     const resizeObserver = new ResizeObserver(measure);
     resizeObserver.observe(scene);
+    const stopWatchingPixelRatio = onPixelRatioChange(measure);
 
     const visibilityObserver = new IntersectionObserver(([entry]) => {
       isVisible = entry.isIntersecting;
@@ -61,7 +63,7 @@ export default function PixelFootballerCanvas({ sceneRef, treeRef, pileRef, isCo
       lastTime = now;
       if (isVisible) {
         footballer.step(deltaSeconds, pileRef.current);
-        footballer.draw(canvas.getContext("2d"), currentPixelRatio(), CANVAS_HEIGHT - sceneHeight);
+        footballer.draw(canvas.getContext("2d"), pixelRatio, CANVAS_HEIGHT - sceneHeight);
       }
       frame = requestAnimationFrame(tick);
     };
@@ -70,6 +72,7 @@ export default function PixelFootballerCanvas({ sceneRef, treeRef, pileRef, isCo
     return () => {
       cancelAnimationFrame(frame);
       resizeObserver.disconnect();
+      stopWatchingPixelRatio();
       visibilityObserver.disconnect();
     };
   }, [isCompact]);
