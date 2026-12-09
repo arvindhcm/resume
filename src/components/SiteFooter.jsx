@@ -12,6 +12,7 @@ import PixelFootballerCanvas from "./PixelFootballerCanvas.jsx";
 import { PAGE_LOADER_DURATION } from "./PageLoader.jsx";
 import { readCssColor, readLeafColors } from "../lib/cssTokens.js";
 import { useIsCompact } from "../lib/useIsCompact.js";
+import resumePdf from "../assets/Arvindh_CM_Senior_Product_Designer_Resume.pdf";
 
 // EDIT: footer copy and links
 const HEADLINE = "Let's make something thoughtful together.";
@@ -40,10 +41,8 @@ const PAGE_BACKDROP_CLASS = "fixed inset-0 -z-10 bg-linear-to-b from-surface to-
   The fixed gradient stays either way since it is the page background.
 */
 export default function SiteFooter({
-  resumeHref,
   isPinned = true,
   shouldAnimateTree = true,
-  hasFootballer = false,
 }) {
   const spacerRef = useRef(null);
   const layerRef = useRef(null);
@@ -168,19 +167,17 @@ export default function SiteFooter({
           <span className="text-muted">↗</span>
         </motion.a>
       ))}
-      {resumeHref && (
-        <motion.a
-          href={resumeHref}
-          target="_blank"
-          rel="noopener noreferrer"
-          tabIndex={isRevealed ? undefined : -1}
-          whileHover={{ x: 4 }}
-          className="flex justify-between gap-6 border-b border-border-strong pb-1.5 text-sm text-ink"
-        >
-          Resume
-          <span className="text-muted">↗</span>
-        </motion.a>
-      )}
+      <motion.a
+        href={resumePdf}
+        target="_blank"
+        rel="noopener noreferrer"
+        tabIndex={isRevealed ? undefined : -1}
+        whileHover={{ x: 4 }}
+        className="flex justify-between gap-6 border-b border-border-strong pb-1.5 text-sm text-ink"
+      >
+        Resume
+        <span className="text-muted">↗</span>
+      </motion.a>
     </motion.div>
   );
 
@@ -300,7 +297,7 @@ export default function SiteFooter({
                 onTreeHit={shakeTree}
               />
 
-              {hasFootballer && !prefersReducedMotion && (
+              {!prefersReducedMotion && (
                 <PixelFootballerCanvas
                   sceneRef={sceneRef}
                   treeRef={treeRef}

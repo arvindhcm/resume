@@ -6,7 +6,6 @@ import PlayCard from "./PlayCard.jsx";
 import CarouselArrowButton from "./CarouselArrowButton.jsx";
 import { SECTION_HEADING_CLASS } from "../lib/typography.js";
 import { useElementWidth } from "../lib/useElementWidth.js";
-import resumePdf from "../assets/Arvindh_CM_Senior_Product_Designer_Resume.pdf";
 import chatAppSnapshot from "./assets/chatApp.gif";
 import chatAppPoster from "./assets/chatAppPoster.jpg";
 import cmEngineVideo from "./assets/cmEngine.mp4";
@@ -326,10 +325,8 @@ export default function PlayPage() {
       </main>
 
       <SiteFooter
-        resumeHref={resumePdf}
         isPinned={false}
         shouldAnimateTree={false}
-        hasFootballer
       />
     </>
   );

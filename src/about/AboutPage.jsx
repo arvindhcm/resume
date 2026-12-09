@@ -5,7 +5,6 @@ import CompanyPill from "../components/CompanyPill.jsx";
 import { EXPERIENCE } from "./experience.js";
 import { Highlighter } from "@/components/ui/highlighter";
 import { SECTION_HEADING_CLASS } from "../lib/typography.js";
-import resumePdf from "../assets/Arvindh_CM_Senior_Product_Designer_Resume.pdf";
 
 export default function AboutPage() {
   useEffect(() => {
@@ -74,7 +73,6 @@ export default function AboutPage() {
       </main>
 
       <SiteFooter
-        resumeHref={resumePdf}
         isPinned={false}
         shouldAnimateTree={false}
       />
